@@ -318,6 +318,9 @@ function record(to, text, sent) {
 // order confirmations and status updates: recorded at once, then sent in the background (SMS first, else email) so an order is never held up
 // Every update goes by SMS to the order's mobile number and by email when the customer gave one, each with a private link to the
 // order and its invoice; every message is recorded in the outbox (Admin, Messages). Sending finishes before the response (see flush).
+// every order keeps the date of the policies the customer agreed to at checkout (proof for a dispute or a chargeback)
+const POLICIES_UPDATED = "28 October 2026"; // the policy pages' "Last updated" date: keep in step with LEGAL.updated in web/src/data.js (test.js checks)
+const POLICY_LINKS = [["Terms of use", "/terms"], ["Privacy policy", "/privacy"], ["Cancellation & refund policy", "/refund-policy"], ["Shipping policy", "/shipping-policy"], ["Warranty policy", "/warranty"]];
 let SITE = process.env.SITE_URL || ""; // the address the messages link to; the first request fills it in when not set
 const outgoing = [];
 const newKey = () => crypto.randomBytes(12).toString("hex");
@@ -346,7 +349,7 @@ function orderEmail(o, text, link, button = "View your order and invoice") { // 
 <table style="width:100%;border-collapse:collapse;font-size:14px">${o.items.map(i => row(escHtml(i.qty + " × " + i.brand + " " + i.name), rupees(i.price * i.qty))).join("")}${o.discount ? row("Coupon " + escHtml(o.coupon), "−" + rupees(o.discount)) : ""}${row("Delivery", "Free")}${row("Total", rupees(o.total), 1)}${row("Payment", escHtml(o.pay))}</table>
 <p style="margin:16px 0 0;font-size:14px;color:#3F4551">Delivering to ${escHtml(o.name)}, ${escHtml(o.address)}, ${escHtml(o.pin)}</p>
 <p style="margin:22px 0 0"><a href="${escHtml(link)}" style="display:inline-block;background:#08805F;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px">${escHtml(button)}</a></p></div>
-<div style="padding:14px 24px;border-top:1px solid #F0F1F3;font-size:12px;color:#8A909C">Mytekkstore · Genuine Elista TVs with brand warranty · Free delivery and cash on delivery</div></div></div>`;
+<div style="padding:14px 24px;border-top:1px solid #F0F1F3;font-size:12px;line-height:1.6;color:#8A909C">Mytekkstore · Genuine Elista TVs with brand warranty · Free delivery and cash on delivery<br>Your order is covered by our ${POLICY_LINKS.map(([t, h]) => `<a href="${escHtml(SITE + h)}" style="color:#5F6775">${t}</a>`).join(" · ")}</div></div></div>`;
 }
 
 // ===== GST tax invoice (CGST Rules, rules 46 and 47): issued when the TV is dispatched, numbered without gaps within each financial year =====
@@ -715,7 +718,7 @@ on("POST", "pay/order", async ({ body, user }) => {
   const id = "MT" + crypto.randomBytes(5).toString("hex").toUpperCase();
   const rz = await razorpayCreateOrder(total * 100, id);
   const order = { id, at: new Date().toISOString(), status: "Pending payment", name, phone, address, pin, email: user.email || "", country: "IN", state: await placeOf(pin), key: newKey(), pay: "Online (Razorpay)", userId: user.id,
-    items: lines.map(({ p, qty }) => ({ id: p.id, brand: p.brand, name: p.name, img: p.img, price: p.price, qty })), subtotal, discount: cp.discount, coupon: cp.code, total,
+    items: lines.map(({ p, qty }) => ({ id: p.id, brand: p.brand, name: p.name, img: p.img, price: p.price, qty })), subtotal, discount: cp.discount, coupon: cp.code, total, agreed: POLICIES_UPDATED,
     payment: { provider: "razorpay", providerOrderId: rz.id, paymentId: "", attempts: [], events: [], history: [stamp("Pending payment")] } };
   db.orders.push(order); write("orders");
   return { id, provider: "razorpay", keyId: RZP.id, providerOrderId: rz.id, amount: total * 100, currency: "INR", email: user.email || "" };
@@ -829,7 +832,7 @@ on("POST", "orders", async ({ body, user, req }) => { // sign-in required, with 
     // "online" is a demo payment: no gateway is called. Connect a real gateway here and verify its payment signature before saving.
     pay: body.pay === "online" ? "Paid online (demo payment)" : "Cash on delivery", userId: user ? user.id : null,
     items: lines.map(({ p, qty }) => ({ id: p.id, brand: p.brand, name: p.name, img: p.img, price: p.price, qty })),
-    subtotal, discount: cp.discount, coupon: cp.code, total: subtotal - cp.discount, state: place, key: newKey(),
+    subtotal, discount: cp.discount, coupon: cp.code, total: subtotal - cp.discount, state: place, key: newKey(), agreed: POLICIES_UPDATED,
   };
   db.orders.push(order); write("orders");
   notify(order, `Your Mytekkstore order ${order.id} is placed. Total ₹${order.total.toLocaleString("en-IN")}. ${order.pay}.`); alertStore(order);
@@ -1355,7 +1358,7 @@ table{width:100%;border-collapse:collapse}.items th{padding:9px 8px;background:#
 <div style="overflow-x:auto"><table class="items"><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Price</th>${inv ? "<th>Taxable value</th>" + cols : ""}<th>Amount</th></tr></thead><tbody>${rows}</tbody></table></div>
 <div class="foot">${inv ? `<p class="words"><b>Amount in words:</b> ${inWords(o.total)}</p>` : "<span></span>"}${totals}</div>
 ${inv ? `<div class="sign">For ${e(b.legalName || b.tradeName || "Mytekkstore")}<b>${e(b.signatory || "Authorised signatory")}</b>Authorised signatory</div><p class="note">This is a computer-generated invoice. Prices include GST. Goods once delivered can be returned within ${RETURN_DAYS} days as per the cancellation, returns and refund policy. Warranty is provided by the brand.</p>` : `<p class="note">Questions about this order? Write to us from ${e(SITE || "")}/contact with the order number.</p>`}
-</div></div><script src="/print.js" defer></script></body></html>`;
+<p class="note">${POLICY_LINKS.map(([t, h]) => `<a href="${h}" style="color:#5F6775">${t}</a>`).join(" · ")}</p></div></div><script src="/print.js" defer></script></body></html>`;
 }
 
 // ===== safety net (only when run directly, so the tests still fail loudly) =====

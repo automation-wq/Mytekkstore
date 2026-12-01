@@ -340,6 +340,9 @@ server.listen(0, "127.0.0.1", async () => {
       assert.equal((await fetch(base + "/o/" + ka.id + "/" + "0".repeat(24))).status, 404, "a wrong key shows nothing");
       const out = (await call("/api/admin/outbox", "GET", null, admin)).data.messages;
       assert.ok(out.some(m => m.text.includes("/o/" + ka.id + "/" + ka.key)), "the customer's messages carry the private link to the order and its invoice");
+      { const legal = /updated: "([^"]+)"/.exec(require("fs").readFileSync(__dirname + "/web/src/data.js", "utf8"))[1];
+        assert.equal(ka.agreed, legal, "the order keeps the date of the policies agreed to at checkout, the same date the policy pages show");
+        for (const h of ["/terms", "/privacy", "/refund-policy", "/shipping-policy", "/warranty"]) assert.ok(pk.html.includes('href="' + h + '"'), "the order page links the " + h + " page"); }
       assert.ok(out.some(m => /Email to the store \(orders@example\.com\)/.test(m.to) && m.text.includes(ka.id)), "the store is told of each new order");
       assert.ok(out.some(m => m.text.includes(ka.invoice.no)), "the shipped message names the invoice"); }
     // security: the browser may share its position with this site only; password guessing is limited per visitor and per account

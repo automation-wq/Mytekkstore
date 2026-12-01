@@ -167,6 +167,7 @@ export function Checkout() {
           {err && <p className="co-err" role="alert">{err}</p>}
           {placeBtn("main")}
           <p className="co-tax">Inclusive of all taxes · GST invoice with every order</p>
+          <p className="co-agree">By placing this order, you agree to Mytekkstore's <a href="/terms">Terms of use</a>, <a href="/privacy">Privacy policy</a>, <a href="/refund-policy">Cancellation &amp; refund policy</a> and <a href="/shipping-policy">Shipping policy</a>.</p>
         </div>
         <div className="co-trust"><span><Icon k="lock" />Secure checkout</span><span><Icon k="medal" />100% genuine</span><span><Icon k="undo" />{POLICY.returnDays}-day returns</span></div>
         <p className="co-help">Questions? <a href="/shipping-policy">Delivery</a> · <a href="/refund-policy">Returns</a> · <a href="/contact">Contact us</a></p>

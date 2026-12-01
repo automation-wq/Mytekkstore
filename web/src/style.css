@@ -3425,3 +3425,5 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 .ks-row .ico { width:34px; height:34px; margin:0; border-radius:10px; background:#F4F5F7; color:#24272E } .ks-row .ico svg { width:19px; height:19px } .ks-row .ico :is(path,circle,rect) { stroke-dashoffset:0 }
 .ks-row small { font-size:13px; color:#6B7280 } .ks-row b { font-size:14px; font-weight:600; line-height:1.4; color:#111 }
 @media (max-width:520px) { .kspec { padding:16px 14px } .ks-stats { grid-template-columns:repeat(2,minmax(0,1fr)) } .ks-row { grid-template-columns:32px 88px minmax(0,1fr); gap:10px } }
+
+.co-agree { margin:10px 0 0; padding:0 22px 18px; font-size:12.5px; line-height:1.5; color:#5F6775; text-align:center } .co-agree a { color:#08805F; text-decoration:underline; text-underline-offset:2px }
