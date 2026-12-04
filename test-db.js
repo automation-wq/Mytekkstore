@@ -30,10 +30,11 @@ const statements = [
   [/^SELECT type, data FROM files WHERE id = \$1$/i, p => files.has(p[0]) ? [files.get(p[0])] : []],
   [/^SELECT n FROM stock WHERE id = \$1$/i, p => stockT.has(p[0]) ? [{ n: String(stockT.get(p[0])) }] : []],
 ];
-let queries = 0;
+let queries = 0, asleep = 0; // asleep: the next n statements fail as Neon does while its compute wakes up
 const neon = http.createServer((req, res) => {
   let body = ""; req.on("data", c => body += c); req.on("end", () => {
     const { query, params = [] } = JSON.parse(body); queries++;
+    if (asleep > 0) { asleep--; res.writeHead(503); return res.end("Couldn't connect to compute node"); }
     const used = new Set(query.match(/\$\d+/g) || []).size; // like Postgres: the values sent must match the $n placeholders in the text
     if (used !== params.length) { res.writeHead(400); return res.end(`bind message supplies ${params.length} parameters, but prepared statement requires ${used}`); }
     const hit = statements.find(([re]) => re.test(query.trim()));
@@ -95,6 +96,13 @@ neon.listen(0, "127.0.0.1", async () => {
     const left = sa, rush = await Promise.all(burst.slice(0, left + 3).map((r, i) => call(i % 2 ? a : b, "/api/orders", { name: "Rush " + i, phone: "97000000" + String(i).padStart(2, "0"), address: "1 Test Street", pin: "110001", pay: "cod", items: [{ id: 3, qty: 1 }] }, r.ck).then(x => x.status)));
     assert.equal(rush.filter(s => s === 200).length, left, `with ${left} left and ${left + 3} buyers at once, exactly ${left} orders succeed: ${rush.join(",")}`);
     assert.ok(rush.filter(s => s !== 200).every(s => s === 409) && await st2(a) === 0 && await st2(b) === 0, "the rest are told it is out of stock, and the count stops at zero");
+    // 6. a sleeping database: a fresh copy whose first statements fail still opens the store (it tries again); a page that cannot reach it at all shows the waiting page, not plain text
+    asleep = 4; const w = await startStore({ DATABASE_URL: url, TEST_DB_URL: url }); kids.push(w.child);
+    const wr = await fetch(w.base + "/api/products"); assert.equal(wr.status, 200, "the store opens while the database wakes up"); assert.equal(asleep, 0);
+    asleep = 1e9; const z = await startStore({ DATABASE_URL: url, TEST_DB_URL: url }); kids.push(z.child);
+    const [zp, za] = await Promise.all([fetch(z.base + "/"), fetch(z.base + "/api/products")]); asleep = 0;
+    assert.ok(zp.status === 503 && /waking up/.test(await zp.text()) && zp.headers.get("content-type").startsWith("text/html"), "a page shows the branded waiting page that reloads itself");
+    assert.ok(za.status === 503 && (await za.json()).error, "an API call gets a JSON error the page can show");
     console.log(`ALL DB TESTS PASSED (${afterSuite} statements in the suite, ${queries - afterSuite} across two instances)`);
   } catch (e) { console.error("DB TEST FAILED:", e.message); process.exitCode = 1; }
   kids.forEach(c => c.kill());

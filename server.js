@@ -71,20 +71,28 @@ function write(n) {
 const DB_URL = process.env.DATABASE_URL || "";
 const ROWS = new Set(["users", "orders", "otps", "outbox"]); // the collections kept one row per record: two copies writing different records never overwrite each other
 const SQL_ENDPOINT = (() => { if (!DB_URL) return ""; const u = new URL(DB_URL); return (/^(127\.0\.0\.1|localhost)$/.test(u.hostname) ? "http" : "https") + "://" + u.host + "/sql"; })();
-async function sql(query, params = []) {
-  const r = await fetch(SQL_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Neon-Connection-String": DB_URL, "Neon-Raw-Text-Output": "true", "Neon-Array-Mode": "false" }, body: JSON.stringify({ query, params }), signal: AbortSignal.timeout(8000) });
+// Neon's free plan puts the database to sleep after 5 idle minutes, and waking it can fail or stall once. Reads and table set-up
+// (SELECT, CREATE ... IF NOT EXISTS) try again twice, a moment apart; a write is never sent twice, so stock and invoice numbers cannot move twice
+async function sql(query, params = [], tries = /^\s*(SELECT|CREATE)\b/i.test(query) ? 3 : 1) {
+  let r;
+  try { r = await fetch(SQL_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", "Neon-Connection-String": DB_URL, "Neon-Raw-Text-Output": "true", "Neon-Array-Mode": "false" }, body: JSON.stringify({ query, params }), signal: AbortSignal.timeout(8000) }); }
+  catch (e) { if (tries > 1) { await new Promise(w => setTimeout(w, 700)); return sql(query, params, tries - 1); } throw e; } // no answer: network or timeout
+  if (r.status >= 500 && tries > 1) { await new Promise(w => setTimeout(w, 700)); return sql(query, params, tries - 1); } // the database was still waking
   if (!r.ok) throw new Error("database " + r.status + ": " + (await r.text()).slice(0, 200));
   return (await r.json()).rows || [];
 }
 const dirty = new Set(), pending = [], snap = {}, kvAt = {}; let docsAt = 0; // snap: per-record collections, id -> JSON as last seen in the database
 async function initStore() {
-  await sql("CREATE TABLE IF NOT EXISTS kv (k text PRIMARY KEY, v jsonb NOT NULL, at bigint NOT NULL)");
-  await sql("CREATE TABLE IF NOT EXISTS docs (col text NOT NULL, id text NOT NULL, v jsonb NOT NULL, at bigint NOT NULL, PRIMARY KEY (col, id))");
-  await sql("CREATE TABLE IF NOT EXISTS sessions (token text PRIMARY KEY, user_id text NOT NULL, exp bigint NOT NULL)");
-  await sql("CREATE TABLE IF NOT EXISTS stock (id text PRIMARY KEY, n integer NOT NULL)"); // see moveStock
-  await sql("CREATE TABLE IF NOT EXISTS files (id text PRIMARY KEY, type text NOT NULL, data text NOT NULL, at bigint NOT NULL)"); // uploaded photos (see admin/upload)
-  await sql("CREATE TABLE IF NOT EXISTS counters (k text PRIMARY KEY, n integer NOT NULL)"); // invoice numbers: one atomic step per invoice, whichever server copy issues it
-  for (const n of Object.keys(db)) {
+  // all at once, not one after another: this server runs in Mumbai and every call to the database is a round trip
+  await Promise.all([
+    sql("CREATE TABLE IF NOT EXISTS kv (k text PRIMARY KEY, v jsonb NOT NULL, at bigint NOT NULL)"),
+    sql("CREATE TABLE IF NOT EXISTS docs (col text NOT NULL, id text NOT NULL, v jsonb NOT NULL, at bigint NOT NULL, PRIMARY KEY (col, id))"),
+    sql("CREATE TABLE IF NOT EXISTS sessions (token text PRIMARY KEY, user_id text NOT NULL, exp bigint NOT NULL)"),
+    sql("CREATE TABLE IF NOT EXISTS stock (id text PRIMARY KEY, n integer NOT NULL)"), // see moveStock
+    sql("CREATE TABLE IF NOT EXISTS files (id text PRIMARY KEY, type text NOT NULL, data text NOT NULL, at bigint NOT NULL)"), // uploaded photos (see admin/upload)
+    sql("CREATE TABLE IF NOT EXISTS counters (k text PRIMARY KEY, n integer NOT NULL)"), // invoice numbers: one atomic step per invoice, whichever server copy issues it
+  ]);
+  await Promise.all(Object.keys(db).map(async n => {
     if (ROWS.has(n)) {
       const rows = await sql("SELECT v, at FROM docs WHERE col = $1 ORDER BY at, id", [n]);
       snap[n] = new Map();
@@ -94,7 +102,7 @@ async function initStore() {
       const row = (await sql("SELECT v, at FROM kv WHERE k = $1", [n]))[0];
       if (row) { db[n] = JSON.parse(row.v); kvAt[n] = +row.at; } else dirty.add(n); // the seed goes in once
     }
-  }
+  }));
   if (db.products.length) await sql("INSERT INTO stock (id, n) VALUES " + db.products.map((_, i) => `($${2 * i + 1}, $${2 * i + 2})`).join(", ") + " ON CONFLICT (id) DO NOTHING", db.products.flatMap(p => [String(p.id), p.stock || 0])); // the first run takes the catalogue's counts
   overlayStock(await sql("SELECT id, n FROM stock"));
   await flush();
@@ -1297,6 +1305,10 @@ function serveStatic(req, res, url, clean) {
     });
   });
 }
+const BUSY_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="5"><title>One moment | Mytekkstore</title><meta name="robots" content="noindex"></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#F5F6F8;font-family:Arial,Helvetica,sans-serif;color:#111"><div style="max-width:420px;margin:24px;padding:32px 28px;background:#fff;border:1px solid #E6E8EC;border-radius:16px;text-align:center">
+<div style="font-size:24px">mytekk<b style="color:#08805F">store</b></div><p style="font-size:18px;font-weight:700;margin:22px 0 8px">One moment, the store is waking up</p>
+<p style="margin:0 0 20px;color:#5F6775;line-height:1.5">This page reloads by itself in a few seconds. Your cart and account are safe.</p><a href="" style="display:inline-block;background:#08805F;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px">Try again now</a></div></body></html>`;
 const server = http.createServer(async (req, res) => {
   let url;
   // a malformed address (for example "//") must get a 404, not crash the server
@@ -1305,7 +1317,8 @@ const server = http.createServer(async (req, res) => {
   if (req.headers["x-forwarded-proto"] === "https") res.setHeader("Strict-Transport-Security", "max-age=31536000");
   const pathname = url.pathname;
   if (DB_URL && (pathname.startsWith("/api/") || pathname.endsWith(".html") || !/\.[a-z0-9]+$/i.test(pathname))) { // pages and API calls, not photos or scripts
-    try { await ready(); await sync(); } catch (e) { console.error("database:", e.message); res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }); return res.end("The store's database is unavailable. Please try again in a minute."); }
+    try { await ready(); await sync(); } catch (e) { console.error("database:", e.message); const api = pathname.startsWith("/api/"); res.writeHead(503, { "Content-Type": (api ? "application/json" : "text/html") + "; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "5" });
+      return res.end(api ? JSON.stringify({ error: "The store is busy for a moment. Please try again." }) : BUSY_PAGE); }
   }
   if (pathname.startsWith("/api/")) return handleApi(req, res, pathname);
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); } // HEAD works like GET for health checks (Node sends no body)
