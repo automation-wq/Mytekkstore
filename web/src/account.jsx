@@ -20,7 +20,7 @@ import { off, pic, picSet, productUrl, emiPlans, BANK_OFFERS, STEPS, etaText, CO
 const inchOf = p => +((/\((\d+) inch\)/.exec((p && p.name) || "") || [])[1] || 0);
 const fmtPhone = p => { const d = String(p || "").replace(/\D/g, ""); return d.length >= 10 ? "+91 " + d.slice(-10, -5) + " " + d.slice(-5) : p || ""; };
 const Tick = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>;
-const TickGold = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e8cf8c" strokeWidth="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>;
+const TickGold = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a9c4f5" strokeWidth="2.2" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>;
 
 export function Account() {
   const { me, CFG, money } = useStore();
@@ -141,7 +141,7 @@ function SignUp({ CFG, money, linkUser }) {
             <p className="su-tiny">You can add a full address at checkout or in Account › Addresses.</p>
           </form>}
           {step === 4 && <div className="su-success show" id="done">
-            <div className="su-ring"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#08805f" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg></div>
+            <div className="su-ring"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#be1421" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg></div>
             <h2>Account created</h2>
             {created && <><p className="su-sub">Your welcome code is in your wallet: ₹500 off your first order of ₹15,000 or more, valid 30 days.</p><div className="su-coupon">MYTEKK500</div></>}
             <a className="su-btn" id="goAccount" href={next}>Go to my account</a>
@@ -280,7 +280,7 @@ function AddressFlow({ me, address, onDone, onCancel }) {
   return <div className="acc-flow">
     {step === 1 && <div className="acc-card acc-step"><span className="acc-pill2">Step 1 · Where should we deliver?</span><h2 className="acc-h2">Enter your pincode</h2>
       <div className="acc-row"><input className="acc-in" type="text" inputMode="numeric" maxLength="6" value={pin} onChange={e => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6 digits" aria-label="Pincode" /><button type="button" className="acc-btn" onClick={check} disabled={busy}>Check</button></div>
-      {CFG.geo && <button type="button" className="acc-linkbtn" style={{ color: "#08805f", textAlign: "left" }} onClick={() => navigator.geolocation && navigator.geolocation.getCurrentPosition(async pos => { try { const d = await api("geo/reverse", "POST", { lat: pos.coords.latitude, lng: pos.coords.longitude }); if (d.postalCode) setPin(d.postalCode.replace(/\D/g, "").slice(0, 6)); } catch (x) { setErr(x.message); } }, () => setErr("Location permission was not given. Please type your pincode."))}>Use my current location</button>}
+      {CFG.geo && <button type="button" className="acc-linkbtn" style={{ color: "#be1421", textAlign: "left" }} onClick={() => navigator.geolocation && navigator.geolocation.getCurrentPosition(async pos => { try { const d = await api("geo/reverse", "POST", { lat: pos.coords.latitude, lng: pos.coords.longitude }); if (d.postalCode) setPin(d.postalCode.replace(/\D/g, "").slice(0, 6)); } catch (x) { setErr(x.message); } }, () => setErr("Location permission was not given. Please type your pincode."))}>Use my current location</button>}
       {look && !look.soft && <div className="acc-ok"><b>{[look.area, look.district || look.state].filter(Boolean).join(", ") || "Pincode " + look.pin}{look.area || look.district ? " " + look.pin : ""}</b> · We deliver here. Free delivery, cash on delivery available. Delivery in 3 to 5 days.</div>}
       {look && look.soft && <div className="acc-ok">We deliver to every Indian pincode, free, with cash on delivery. {look.soft} Fill in the city and state on the next step.</div>}
       {err && <p className="acc-err" role="alert">{err}</p>}

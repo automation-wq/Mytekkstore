@@ -266,7 +266,7 @@ export function Home() {
 // living-room card as the picture. Also the opener of the offers page.
 // Bank and payment offers, 29 Oct: each bank offer drawn as the card it applies to (black and gold, with its chip), and No Cost EMI
 // as a strip whose 3, 6 and 9 month buttons show the real instalment on the lowest-priced No Cost EMI TV. Used on the home and offers pages.
-const CHIP = <svg className="bk-chip" viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="1" width="44" height="32" rx="6" fill="url(#bkg)" stroke="#8A6512" strokeOpacity=".35" /><path d="M1 12h14m16 0h14M1 22h14m16 0h14M15 1v32M31 1v32M15 12h16v10H15z" fill="none" stroke="#8A6512" strokeOpacity=".45" /><defs><linearGradient id="bkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#F3DFA6" /><stop offset="1" stopColor="#C9A85A" /></linearGradient></defs></svg>;
+const CHIP = <svg className="bk-chip" viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="1" width="44" height="32" rx="6" fill="url(#bkg)" stroke="#1F4FA8" strokeOpacity=".35" /><path d="M1 12h14m16 0h14M1 22h14m16 0h14M15 1v32M31 1v32M15 12h16v10H15z" fill="none" stroke="#1F4FA8" strokeOpacity=".45" /><defs><linearGradient id="bkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#C9D7F3" /><stop offset="1" stopColor="#3F6FD1" /></linearGradient></defs></svg>;
 const WAVES = <svg className="bk-nfc" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M15.5 2.5a13 13 0 0 1 0 19" /></svg>;
 export function BankPanel({ tvs }) {
   // 24 Nov rebuild, in the pattern of Amazon's and Flipkart's offer lists: one panel. Left, each bank offer as a row with a small card in

@@ -11,7 +11,7 @@ import { m, useScroll, useTransform, useReducedMotion } from "motion/react";
 import { pic, picSet, productUrl, cutout, callouts } from "./data.js";
 
 export const PRESETS = ["cinematic", "layered", "feature", "promo", "scroll"];
-export const TONES = { photo: "", paper: "var(--card)", green: "linear-gradient(120deg,#052e25,#08805f 55%,#0b3d2e)", indigo: "linear-gradient(120deg,#0f0c3a,#4338ca 55%,#1e1b4b)", dark: "radial-gradient(120% 90% at 80% 20%,#1b2a4a 0%,#0d1117 55%,#06080c 100%)", ink: "#0f1115" };
+export const TONES = { photo: "", paper: "var(--card)", green: "linear-gradient(120deg,#24090d,#be1421 55%,#5c0a12)", indigo: "linear-gradient(120deg,#0f0c3a,#4338ca 55%,#1e1b4b)", dark: "radial-gradient(120% 90% at 80% 20%,#1b2a4a 0%,#0d1117 55%,#06080c 100%)", ink: "#0f1115" };
 export const FOCUS = { center: "50% 50%", left: "20% 50%", right: "80% 50%", top: "50% 20%", bottom: "50% 80%" };
 const EASE = [.2, .8, .2, 1];
 export const RISE = { hide: { y: "115%", opacity: 0 }, show: { y: 0, opacity: 1, transition: { type: "spring", stiffness: 280, damping: 28 } } };
