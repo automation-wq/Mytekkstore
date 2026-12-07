@@ -267,7 +267,7 @@ const hasWebp = src => /^img\/(?!u-)[\w-]+\.jpg$/.test(src || "");
 // the brand's own logo (the owner's file, 27 Oct): drawn wherever the brand is named; other brands fall back to their name
 export const BRAND_LOGOS = { Elista: "/img/elista-logo.png" };
 export const brandLogo = b => BRAND_LOGOS[b] || "";
-export const isElista = src => /^img\/elista\/[\w-]+_\d\.webp$/.test(src || ""); // the owner's product cards: 1500 px, with 960 and 480 px copies beside them
+export const isElista = src => /^img\/elista\/[\w-]+\.webp$/.test(src || "") && !/-(480|960)\.webp$/.test(src); // the owner's photos: every one has 960 and 480 px copies beside it
 export const isAplus = src => /^img\/aplus\/[\w-]+_\d+\.webp$/.test(src || ""); // the owner's A+ strips: 1464 x 600, with a 732 px copy beside each
 export const pic = (src, w) => { const s = hasWebp(src) ? src.replace(/\.jpg$/, (w ? "-" + w : "") + ".webp") : isElista(src) && w && w < 1500 ? src.replace(/\.webp$/, "-" + w + ".webp") : isAplus(src) && w && w <= 732 ? src.replace(/\.webp$/, "-732.webp") : src; return /^(img|files)\//.test(s || "") ? "/" + s : s; };
 const DIMS = { "img/hero-a.jpg": [1376, 768], "img/hero-a-m.jpg": [960, 1200], "img/hero-b.jpg": [1376, 768], "img/show-elista.jpg": [1376, 768], "img/show-telefunken.jpg": [1376, 768], "img/life-room.jpg": [1200, 800], "img/life-cinema.jpg": [1536, 1024], "img/hero0.jpg": [1344, 752], "img/hero1.jpg": [1344, 752], "img/hero2.jpg": [1344, 752], "img/kv-tv.jpg": [1600, 2350], "img/kv-ac.jpg": [1600, 1074], "img/kv-wash.jpg": [1600, 1067] };

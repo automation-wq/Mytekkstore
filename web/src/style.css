@@ -3503,3 +3503,12 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 .ad-report { margin:0 0 16px; padding:16px; display:grid; gap:12px }
 .ad-rep-picks { display:flex; flex-wrap:wrap; gap:6px } .ad-rep-picks button { height:32px; padding:0 12px; border:1px solid #E0E2E8; border-radius:999px; background:#fff; font:inherit; font-size:13px; font-weight:600; cursor:pointer } .ad-rep-picks button.on { background:#111; border-color:#111; color:#fff }
 .ad-rep-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px } .ad-rep-row .ad-f { min-width:150px } .ad-rep-row .ad-btn { text-decoration:none }
+
+/* Shop by type: white-frame photos shown whole */
+.d-type.white .d-tv { background:#fff } .d-type.white .d-tv img { object-fit:contain; transform:none }
+/* the TV list reached with a filter: a slim title bar instead of the tall picture, so the TVs show first */
+.kv.slim { min-height:0 } .kv.slim .kvimg { display:none } .kv.slim > div:last-child { position:static; padding:18px 0 4px; color:#111; background:none }
+.kv.slim .eyebrow { color:#BE1421; background:none; border:0; padding:0 } .kv.slim h1 { color:#111; font-size:clamp(26px,3vw,38px) } .kv.slim p { color:#5F6775 }
+.kv.slim { margin:8px 0 14px; border-radius:0; box-shadow:none; color:#111 } .kv.slim::before { display:none } .kv.slim > div:not(.kvimg) { padding:6px 0 0 }
+.kv.slim .explore { color:#111; margin:4px 0 4px } .kv.slim .eyebrow { font-size:12px; letter-spacing:.14em }
+.d-type.white .d-tv { border:0; border-radius:10px; aspect-ratio:1.25; background:#fff } .d-type.white .d-tv img { object-fit:cover; object-position:50% 52%; transform:scale(1.32) }

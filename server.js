@@ -170,7 +170,8 @@ if (db.products.some(p => p.os === undefined)) {
 }
 // The owner's new picture sets (Drive, one folder per TV): a white-frame photo as the main picture, infographics as the gallery. A product
 // takes its set once, only while it still shows the old pictures, so a photo the admin has changed since is never overwritten.
-const IMAGE_SETS = { 25: { from: "img/elista/Non-Smart-HD-TV-24in_1.webp", img: "img/elista/Elista-24in-HD-LED_main.webp", images: [1, 2, 3, 4, 5].map(i => "img/elista/Elista-24in-HD-LED_info" + i + ".webp") } };
+const IMAGE_SETS = { 25: { from: "img/elista/Non-Smart-HD-TV-24in_1.webp", img: "img/elista/Elista-24in-HD-LED_main.webp", images: [1, 2, 3, 4, 5].map(i => "img/elista/Elista-24in-HD-LED_info" + i + ".webp") },
+  30: { from: "img/elista/Google-TV-Xplore-65in_1.webp", img: "img/elista/Elista-65in-Google-TV_main.webp", images: [1, 2, 3, 4, 5, 6].map(i => "img/elista/Elista-65in-Google-TV_info" + i + ".webp") } };
 const applyImageSets = () => { let n = 0; for (const p of db.products) { const s = IMAGE_SETS[p.id]; if (s && p.img === s.from) { p.img = s.img; p.images = [...s.images]; p.updated = new Date().toISOString(); n++; } } return n; };
 if (applyImageSets()) write("products");
 // banners (the banner engine: home slides, product heroes, campaign heroes) and campaign pages; SAMPLE content until the admin saves
@@ -1300,7 +1301,7 @@ function staticHome() {
 // home page: the photo is the page's largest element, so it paints before the script runs. Same classes as the top of Product in
 // web/src/product.jsx; the app replaces it on mount. Skipped when the admin gave the product a banner above the fold.
 function staticProduct(p) {
-  const webp = /^img\/(?!u-)[\w-]+\.jpg$/.test(p.img || ""), elista = /^img\/elista\/[\w-]+_\d\.webp$/.test(p.img || "");
+  const webp = /^img\/(?!u-)[\w-]+\.jpg$/.test(p.img || ""), elista = /^img\/elista\/[\w-]+\.webp$/.test(p.img || "");
   const v = w => "/" + (elista ? p.img.replace(/\.webp$/, (w && w < 1500 ? "-" + w : "") + ".webp") : p.img.replace(/\.jpg$/, (w ? "-" + w : "") + ".webp")), alt = escHtml(p.brand + " " + p.name);
   const img = elista ? `<img src="${v(960)}" srcset="${v(480)} 480w, ${v(960)} 960w, ${v()} 1500w" sizes="(max-width:860px) 100vw, 50vw" alt="${alt}" width="1500" height="1500" fetchpriority="high" decoding="async">` : webp ? `<img src="${v()}" srcset="${v(480)} 480w, ${v(960)} 960w, ${v()} 800w" sizes="(max-width:860px) 100vw, 50vw" alt="${alt}" width="800" height="800" fetchpriority="high" decoding="async">` : `<img src="/${escHtml(p.img)}" alt="${alt}" width="800" height="800" fetchpriority="high">`;
   const off = p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0, rs = n => "₹" + n.toLocaleString("en-IN");

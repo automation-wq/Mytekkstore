@@ -118,12 +118,12 @@ export function Home() {
   const reviews = tvs.flatMap(p => (p.reviews || []).map(r => ({ ...r, p }))).slice(-3).reverse();
   const allReviews = tvs.flatMap(p => p.reviews || []);
   const types = [
-    ["Google TV", "Google-TV-Xplore-55in", tvs.filter(p => p.os === "Google TV" && typeOf(p) !== "Mini-LED PRO"), listUrl({ cat: "Televisions", os: "Google TV" }), "32\"–85\""],
-    ["webOS Hub", "webOS-Smart-TV-55in", tvs.filter(p => p.os === "WebOS"), listUrl({ cat: "Televisions", os: "WebOS" }), "Magic Remote"],
-    ["Mini-LED PRO", "Mini-LED-PRO-65in", miniAll, listUrl({ cat: "Televisions", type: "Mini-LED PRO" }), "Dolby Vision"],
-    ["QLED", "Cloud-TV-QLED-43in", tvs.filter(p => typeOf(p) === "QLED"), listUrl({ cat: "Televisions", type: "QLED" }), ""],
-    ["Budget Smart", "Coolita-OS-FHD-Smart-TV-43in", tvs.filter(p => /Android|Coolita/.test(p.os || "")), listUrl({ cat: "Televisions", max: 30000 }), "Android · Coolita"],
-    ["Non-Smart HD", "Non-Smart-HD-TV-32in", tvs.filter(p => !p.os), listUrl({ cat: "Televisions", max: 16990 }), ""],
+    ["Google TV", "Elista-65in-Google-TV_main", tvs.filter(p => p.os === "Google TV" && typeOf(p) !== "Mini-LED PRO"), listUrl({ cat: "Televisions", os: "Google TV" }), "32\"–85\""],
+    ["webOS Hub", "Type-webOS", tvs.filter(p => p.os === "WebOS"), listUrl({ cat: "Televisions", os: "WebOS" }), "Magic Remote"],
+    ["Mini-LED PRO", "Mini-LED-PRO-65in_2", miniAll, listUrl({ cat: "Televisions", type: "Mini-LED PRO" }), "Dolby Vision"],
+    ["QLED", "Type-QLED", tvs.filter(p => typeOf(p) === "QLED"), listUrl({ cat: "Televisions", type: "QLED" }), ""],
+    ["Budget Smart", "Type-Android", tvs.filter(p => /Android|Coolita/.test(p.os || "")), listUrl({ cat: "Televisions", max: 30000 }), "Android · Coolita"],
+    ["Non-Smart HD", "Type-NonSmart", tvs.filter(p => !p.os), listUrl({ cat: "Televisions", max: 16990 }), ""],
   ];
   const OUTLINE = { 24: "54%", 32: "60%", 43: "66%", 50: "72%", 55: "78%", 65: "84%", 75: "92%", 85: "96%" }; // the design's size cards: an outline that grows with the screen
   const DIST = { 24: "1–1.5 m away", 32: "1.2–2 m away", 43: "1.6–2.5 m away", 50: "2–2.8 m away", 55: "2–3 m away", 65: "2.5–3.5 m away", 75: "3–4 m away", 85: "3.2–4.5 m away" }; // common guidance for 4K and HD screens
@@ -186,8 +186,8 @@ export function Home() {
 
     <section className="d-wrap d-sec" id="types">
       <Head h="Shop by type" link="All TVs" href="/televisions" />
-      <div className="d-g6 d-rail d-rail-sz">{types.filter(([, , list]) => list.length).map(([name, tile, list, href, note]) => <a className="d-card d-type" href={href} key={name}>
-        <div className="d-tv"><img src={pic("img/elista/" + tile + "_2.webp", 480)} srcSet={picSet("img/elista/" + tile + "_2.webp")} sizes="(max-width:900px) 46vw, 260px" alt="" loading="lazy" width="1500" height="1500" /></div>
+      <div className="d-g6 d-rail d-rail-sz">{types.filter(([, , list]) => list.length).map(([name, tile, list, href, note]) => <a className={"d-card d-type" + (/_2$/.test(tile) ? "" : " white")} href={href} key={name}>
+        <div className="d-tv"><img src={pic("img/elista/" + tile + ".webp", 480)} srcSet={picSet("img/elista/" + tile + ".webp")} sizes="(max-width:900px) 46vw, 260px" alt="" loading="lazy" width="1500" height="1500" /></div>
         <strong>{name}</strong>{note && <span className="d-emi">{note.replace(/ · /g, ", ")}</span>}<span className="d-from">From <b>{from(list)}</b></span>{Math.max(...list.map(off)) > 0 && <span className="d-save">Up to {Math.max(...list.map(off))}% off</span>}
       </a>)}</div>
     </section>
