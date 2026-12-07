@@ -171,8 +171,12 @@ if (db.products.some(p => p.os === undefined)) {
 // The owner's new picture sets (Drive, one folder per TV): a white-frame photo as the main picture, infographics as the gallery. A product
 // takes its set once, only while it still shows the old pictures, so a photo the admin has changed since is never overwritten.
 const IMAGE_SETS = { 25: { from: "img/elista/Non-Smart-HD-TV-24in_1.webp", img: "img/elista/Elista-24in-HD-LED_main.webp", images: [1, 2, 3, 4, 5].map(i => "img/elista/Elista-24in-HD-LED_info" + i + ".webp") },
-  30: { from: "img/elista/Google-TV-Xplore-65in_1.webp", img: "img/elista/Elista-65in-Google-TV_main.webp", images: [1, 2, 3, 4, 5, 6].map(i => "img/elista/Elista-65in-Google-TV_info" + i + ".webp") } };
-const applyImageSets = () => { let n = 0; for (const p of db.products) { const s = IMAGE_SETS[p.id]; if (s && p.img === s.from) { p.img = s.img; p.images = [...s.images]; p.updated = new Date().toISOString(); n++; } } return n; };
+  30: { from: "img/elista/Google-TV-Xplore-65in_1.webp", img: "img/elista/Elista-65in-Google-TV_main.webp", images: [1, 2, 3, 4, 5, 6].map(i => "img/elista/Elista-65in-Google-TV_info" + i + ".webp"),
+    aplusFrom: "img/aplus/Google-TV-Xplore-65in_1.webp", aplus: [1, 2, 3, 4, 5, 6].map(i => "img/aplus/Elista-65in-Google-TV_" + i + ".webp") } };
+// the A+ strips are swapped on their own terms, the same way: only while the product still shows the old first strip
+const applyImageSets = () => { let n = 0; for (const p of db.products) { const s = IMAGE_SETS[p.id]; if (!s) continue;
+  if (p.img === s.from) { p.img = s.img; p.images = [...s.images]; p.updated = new Date().toISOString(); n++; }
+  if (s.aplus && (p.aplus || [])[0] === s.aplusFrom) { p.aplus = [...s.aplus]; p.updated = new Date().toISOString(); n++; } } return n; };
 if (applyImageSets()) write("products");
 // banners (the banner engine: home slides, product heroes, campaign heroes) and campaign pages; SAMPLE content until the admin saves
 const SEED_CONTENT = require("./seed-content.js");
