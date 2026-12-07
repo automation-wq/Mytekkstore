@@ -1151,7 +1151,7 @@ function resolveClean(pathname) { // -> { file, params } for a clean address, el
   if (parts.length === 1 && INFO_PAGES.includes(parts[0]) && !HIDDEN_PAGES.includes(parts[0])) return { file: "page.html", params: { p: parts[0] } };
   const cat = parts.length && [...new Set(live().map(p => p.cat))].find(c => slug(c) === parts[0]);
   if (cat && parts.length === 1) return { file: "category.html", params: { cat } };
-  if (cat && parts.length === 2) { const p = db.products.find(p => p.cat === cat && slug(p.brand + " " + p.name) === parts[1]); if (p) return { file: "product.html", params: { id: String(p.id) } }; }
+  if (cat && parts.length === 2) { const p = db.products.find(p => p.cat === cat && slug(p.brand + " " + p.name) === parts[1] && visible(p)); if (p) return { file: "product.html", params: { id: String(p.id) } }; }
   return null;
 }
 // Search engines and WhatsApp or Facebook link previews do not run our JavaScript, so the server writes the title, description,
@@ -1161,7 +1161,7 @@ function seoTags(req, url) {
   let title = "Mytekkstore | Elista " + catWords() + " at factory prices", img = base + "/img/hero0.jpg", ld = null, robots = "";
   let desc = "Shop Elista " + catWords() + " at Mytekkstore, straight from the factory. Genuine products with brand warranty, free delivery, cash on delivery.";
   let canonical = file + url.search; // the clean address of this page; the old .html addresses point at it
-  const p = file === "/product.html" && db.products.find(p => p.id === +q.get("id"));
+  const p = file === "/product.html" && db.products.find(p => p.id === +q.get("id") && visible(p)); // a hidden TV gets no title or preview of its own
   const cat = file === "/category.html" && q.get("cat"), brand = file === "/category.html" && !cat && q.get("brand"), info = file === "/page.html" && q.get("p");
   const priv = /^\/(account|cart|checkout|order|admin)\.html$/.exec(file);
   const camp = file === "/campaign.html" && db.campaigns.find(c => c.slug === q.get("slug"));
