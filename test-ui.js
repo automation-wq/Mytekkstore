@@ -307,7 +307,7 @@ async function run() {
     assert.equal(await b.ev(`document.querySelector(".stabs a.on").textContent`), "Compare", "the sub-nav marks the section in view");
     assert.equal(await b.ev(`getComputedStyle(document.querySelector(".pdp .actions .btn")).borderRadius`), "999px", "pill buttons");
     await b.goto(base + "/");
-    const clips = await b.ev(`({ hero: document.querySelectorAll(".d-slide").length, oss: document.querySelectorAll(".d-type").length, brands: document.querySelectorAll(".d-brand").length, arrows: [...document.querySelectorAll(".strip")].filter(x => !x.classList.contains("nos") && x.querySelector(".row").scrollWidth <= x.querySelector(".row").clientWidth + 2).length })`);
+    const clips = await b.ev(`({ hero: document.querySelectorAll(".d-slide").length, oss: document.querySelectorAll(".d-type:not(#budget .d-type):not(#resolution .d-type)").length, brands: document.querySelectorAll(".d-brand").length, arrows: [...document.querySelectorAll(".strip")].filter(x => !x.classList.contains("nos") && x.querySelector(".row").scrollWidth <= x.querySelector(".row").clientWidth + 2).length })`);
     assert.ok(clips.hero >= 1, "the hero banner (" + clips.hero + " slide)"); assert.ok(clips.oss >= 2 && clips.oss <= 6, "shop by type on the home page: one tile per type in the catalogue (" + clips.oss + ")"); assert.ok(clips.brands >= 1, "a giant tile per brand in the catalogue");
     assert.equal(clips.arrows, 0, "a row that fits on the screen shows no scroll arrows");
     await b.goto(base + "/category.html?cat=Televisions");

@@ -70,7 +70,7 @@ export function Card({ p, i = 0, sizes, compare }) {
       {p.mrp > p.price && <em className="save">{off(p)}% off · Save {money(p.mrp - p.price)}</em>}
       <small>{p.brand}</small><h3>{p.name}</h3>
       {chips.length > 0 && <ul className="cspecs" aria-label="Key specs">{chips.map(c => <li key={c}>{c}</li>)}</ul>}
-      <Stars p={p} />
+      {p.reviews && p.reviews.length ? <Stars p={p} /> : <span className="stars none"><span>★★★★★</span> <small>No reviews yet</small></span>}{/* owner's sheet: a rating line on every card */}
       <ul className="cfacts">{p.emi && <li className="emi"><Icon k="cash" /><span><b>No Cost EMI</b> from {money(emiPlans(p.price)[2][1])}/month</span></li>}{bankLine && <li className="cbank">{bankLine}</li>}{p.low30 && <li className="clow"><b>Lowest price</b>{" "}in 30 days</li>}<li><Icon k="truck" /><span><b>Free delivery</b> by {etaText().split(" to ").pop()}</span></li></ul></a>
     {sizes && sizes.length > 1 && <span className="csizes"><small>Sizes</small>{sizes.map(([l, href, on]) => on ? <b key={l}>{l}</b> : <a href={href} key={l}>{l}</a>)}</span>}
     <Buy p={p} />{compare && <label className="ccmp"><input type="checkbox" checked={compare[0]} onChange={() => compare[1](p.id)} /> Compare</label>}</m.div>;

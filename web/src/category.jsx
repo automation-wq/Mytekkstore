@@ -25,10 +25,11 @@ const RES_NOTE = { "4K Ultra HD": "Four times the detail of Full HD", "Full HD":
 // card with its starting price, built from the catalogue, and a tap applies the matching filter without a reload (the address keeps it).
 export function Discover({ list, sizes, sizeOf, f, set, url, money }) {
   const [tab, setTab] = useState(f.os ? "os" : f.res || f.type ? "res" : "size");
+  const all = list; list = list.filter(p => (!f.min || p.price >= f.min) && (!f.max || p.price <= f.max)); // owner's sheet, 7 Dec: under ₹30,000 shows only the sizes under ₹30,000
   const card = (ps, key, label, note, on, patch) => { const c = [...ps].sort((a, b) => a.price - b.price)[0]; return c && { key, label, note, img: c.img, from: c.price, on, patch }; };
   const tabs = [
     ["size", "Shop by Size", [...sizes].sort((a, b) => a.n - b.n).map(s => card(list.filter(p => (sizeOf(p) || {}).label === s.label), s.label, s.label.replace(/ TVs$/, "").replace(/ inch$/, '"'), SIZE_NOTE[s.n] || "", f.size === s.label, { size: f.size === s.label ? "" : s.label }))],
-    ["budget", "Shop by Budget", BANDS.map(([a, b, l]) => { const on = f.min === a && f.max === b, ps = list.filter(p => (!a || p.price >= a) && (!b || p.price <= b)); return card(ps, "band:" + l, l, ps.length + " model" + (ps.length === 1 ? "" : "s"), on, on ? { min: 0, max: 0 } : { min: a, max: b }); })],
+    ["budget", "Shop by Budget", BANDS.map(([a, b, l]) => { const on = f.min === a && f.max === b, ps = all.filter(p => (!a || p.price >= a) && (!b || p.price <= b)); return card(ps, "band:" + l, l, ps.length + " model" + (ps.length === 1 ? "" : "s"), on, on ? { min: 0, max: 0 } : { min: a, max: b }); })],
     ["os", "Shop by OS", osList(list).map(o => card(list.filter(p => p.os === o), o, o, OS_NOTE[o] || "Smart apps built in", f.os === o, { os: f.os === o ? "" : o }))],
     ["res", "Screen type / Resolution", [...[...new Set(list.map(typeOf).filter(Boolean))].sort().map(t => card(list.filter(p => typeOf(p) === t), "type:" + t, t, "Screen technology", f.type === t, { type: f.type === t ? "" : t })),
       ...RES.map(r => card(list.filter(p => resOf(p) === r), r, r, RES_NOTE[r], f.res === r, { res: f.res === r ? "" : r }))]],

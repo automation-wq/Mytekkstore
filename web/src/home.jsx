@@ -15,7 +15,7 @@ export const heroSlides = ({ smart, big, mini, qled, minEmi, money }) => [
   { key: "qled", img: "studio", fx: "70%", tab: "QLED colour", eyebrow: "QLED Smart TVs", h: "Colour that pops. Prices that don't.", p: "QLED picture quality from 32 inch upwards, with all your apps built in.", chips: [qled ? "QLED from " + money(qled) : "", "32\" and 43\"", "Android TV"], cta: "Shop QLED TVs", href: "/televisions?type=QLED" },
   { key: "mini", img: "streaming", fx: "76%", tab: "Mini-LED PRO", eyebrow: "New · Mini-LED PRO", h: "Brighter. Deeper. Smoother.", p: "Mini-LED backlight with QLED colour, over 500 nits, Dolby Vision, HDR10, HLG and Dolby Atmos. Google TV 5.0 built in.", chips: [mini ? "Mini-LED PRO from " + money(mini) : "", "55\" and 65\"", "1+1 year warranty*"], cta: "Explore Mini-LED PRO", href: "/televisions?type=Mini-LED+PRO" },
 ];
-const HeroSlide = ({ s, on, eager }) => <a className={"d-slide" + (on ? " on" : "")} href={s.href} aria-hidden={!on} tabIndex={on ? 0 : -1}>
+const HeroSlide = ({ s, on, eager }) => <a className={"d-slide" + (on ? " on" : "")} data-k={s.key} href={s.href} aria-hidden={!on} tabIndex={on ? 0 : -1}>
   {/* the owner's banners (Drive folder "Banners", 23 Nov 2026): the TV sits right, the words go on the dark left; fx = where a phone's narrower crop centres */}
   <span className="d-sphoto bn" aria-hidden="true" style={{ "--fx": s.fx }}><img src={"/img/home/hero/" + s.img + "-1280.webp"} srcSet={`/img/home/hero/${s.img}-768.webp 768w, /img/home/hero/${s.img}-1280.webp 1280w, /img/home/hero/${s.img}-2160.webp 2160w`} sizes="100vw" alt="" width="2160" height="728" fetchPriority={eager ? "high" : undefined} loading={eager ? "eager" : "lazy"} decoding="async" /></span>
   <span className="d-stext"><span className="d-seyebrow">{s.eyebrow}</span><strong className="d-sh">{s.h}</strong><span className="d-sp">{s.p}</span>
@@ -59,7 +59,7 @@ function DCard({ p, tag, tagTone, money, compare }) {
     <div className="d-badges">{[d > 0 && <span className="d-badge" key="off">{d}% off</span>, tag && <span className={"d-badge " + (tagTone || "dark")} key="tag">{tag}</span>, n === 0 && <span className="d-badge new" key="new">New in store</span>, twoYear(p) && <span className="d-badge warr" key="warr">1+1 yr warranty</span>].filter(Boolean).slice(0, 2)}</div>{/* two badges at most, in this order, so they always fit on one line */}
     <button type="button" className="d-wish" data-wish={p.id} aria-label="Add to wishlist">{I.heart}</button>
     <a className="d-ph" href={productUrl(p)} aria-label={title(p)}><img src={pic(p.img, 480)} srcSet={picSet(p.img)} sizes="(max-width:760px) 46vw, 300px" alt="" loading="lazy" width="1500" height="1500" /></a>
-    {n > 0 && <span className="d-stars">★★★★★ <span>{avg(p).toFixed(1)} ({n})</span></span>}
+    {n > 0 ? <span className="d-stars">★★★★★ <span>{avg(p).toFixed(1)} ({n})</span></span> : <span className="d-stars none">★★★★★ <span>No reviews yet</span></span>}
     <a className="d-title" href={productUrl(p)}>{title(p)}</a>
     <ul className="d-pts">{(p.features || []).slice(0, 3).map(f => <li key={f}>{f.replace(/ · /g, " & ")}</li>)}</ul>
     <div className="d-pricerow"><span className="d-price">{money(p.price)}</span>{p.mrp > p.price && <span className="d-mrp">{money(p.mrp)}</span>}</div>
@@ -99,7 +99,16 @@ export function Home() {
 
   // the design's picks, by catalogue id (26 the 55 inch webOS, 30 the 65 inch Xplore, 20 the 43 inch Coolita, 18 the 65 inch Mini-LED PRO ...)
   const deals = [[26, "Bestseller", "dark"], [30, "Big screen", "gold"], [20, "Value pick", "green"], [18, "Premium", "dark"]].map(([id, tag, tone]) => ({ p: by(id), tag, tone })).filter(x => x.p);
-  const best = picks([3, 27, 11, 14]);
+  // owner's sheet, 7 Dec: Bestsellers gives way to Shop by budget, and a new "The right resolution for you" (four cards); both built from the catalogue
+  const BUDGET = [[0, 20000, "Under ₹20,000"], [20000, 35000, "₹20,000 to ₹35,000"], [35000, 70000, "₹35,000 to ₹70,000"], [70000, 100000, "₹70,000 to ₹1 lakh"], [100000, 0, "Above ₹1 lakh"]];
+  const cheapest = list => [...list].sort((a, b) => a.price - b.price)[0], inchList = list => [...new Set(list.map(inchOf))].sort((a, b) => a - b).map(n => n + '"').join(", ");
+  const budgets = BUDGET.map(([a, b, label]) => { const list = tvs.filter(p => (!a || p.price >= a) && (!b || p.price <= b)); return list.length && { label, c: cheapest(list), note: list.length + " TV" + (list.length === 1 ? "" : "s"), more: inchList(list), href: listUrl({ cat: "Televisions", min: a || "", max: b || "" }) }; }).filter(Boolean);
+  const resOf = p => { const r = ((p.specs || []).find(([k]) => k === "Resolution") || [])[1] || ""; return /Mini-LED/.test(p.name) ? "" : /4K/.test(r) ? "4K Ultra HD" : /Full HD/.test(r) ? "Full HD" : /HD/.test(r) ? "HD Ready" : ""; };
+  const resCards = [["HD Ready", "1366 × 768 · for bedrooms and kitchens, seen up close", { res: "HD Ready" }, p => resOf(p) === "HD Ready"],
+    ["Full HD", "1920 × 1080 · sharp everyday TV for small rooms", { res: "Full HD" }, p => resOf(p) === "Full HD"],
+    ["4K Ultra HD", "3840 × 2160 · four times Full HD, for living rooms", { res: "4K Ultra HD" }, p => resOf(p) === "4K Ultra HD"],
+    ["Mini-LED PRO", "4K with a Mini-LED backlight · the brightest picture, Dolby Vision", { type: "Mini-LED PRO" }, p => /Mini-LED/.test(p.name)]]
+    .map(([label, note, q, is]) => { const list = tvs.filter(is); return list.length && { label, note, more: inchList(list), c: cheapest(list), href: listUrl({ cat: "Televisions", ...q }) }; }).filter(Boolean);
   const big = [...picks([18]), ...[65, 75, 85].map(n => tvs.filter(p => inchOf(p) === n && p.id !== 18).sort((a, b) => a.price - b.price)[0]).filter(Boolean)]; // one row (owner, 7 Dec)
   const cmpPicks = picks([26, 29, 19]);
   const mini = by(19) || by(18);
@@ -154,9 +163,12 @@ export function Home() {
       <BankPanel tvs={tvs} calc={false} />{/* the home page shows the bank offers only; the No Cost EMI calculator is on the Offers page (owner, 7 Dec) */}
     </section>
 
-    <section className="d-wrap d-sec">
-      <Head h="Bestsellers this week" sub="What customers are buying most." link="View all" href="/televisions" />
-      <div className="d-g4 d-rail">{best.map((p, i) => <DCard p={p} tag={i === 0 ? "No.1 seller" : undefined} money={money} compare={compare} key={p.id} />)}</div>
+    <section className="d-wrap d-sec" id="budget">
+      <Head h="Shop by budget" sub="Every TV in your price range, with free delivery and cash on delivery." link="All TVs" href="/televisions" />
+      <div className="d-budget d-rail d-rail-sz">{budgets.map(({ label, c, note, more, href }) => <a className="d-card d-type" href={href} key={label}>
+        <div className="d-tv"><img src={pic(c.img, 480)} srcSet={picSet(c.img)} sizes="(max-width:900px) 46vw, 260px" alt="" loading="lazy" width="1500" height="1500" /></div>
+        <strong>{label}</strong>{note && <span className="d-emi">{note}</span>}{more && <span className="d-emi">{more}</span>}<span className="d-from">From <b>{money(c.price)}</b></span>
+      </a>)}</div>
     </section>
 
     <section className="d-wrap d-sec">
@@ -173,6 +185,14 @@ export function Home() {
         <span className="d-szstage" aria-hidden="true"><span className="d-szscreen" style={{ width: Math.round(34 + (sz.n - 24) / (85 - 24) * 64) + "%" }}>{shot && <img src={pic(shot[0], 480)} alt="" loading="lazy" width="480" height="480" />}</span><span className="d-szstand"></span></span>
         <span className="d-szinfo"><strong>{sz.n}"</strong><small>{cm ? cm + " cm · " : ""}{DIST[sz.n] || ""}</small><span className="d-szroom">{rooms[sz.n] || "Living room"}</span><span className="d-szfrom">from <b>{from(list)}</b></span></span>
       </a>; })}</div>
+    </section>
+
+    <section className="d-wrap d-sec" id="resolution">
+      <Head h="The right resolution for you" sub="How sharp a picture you need depends on the size and how close you sit." link="Buying guide" href="/buying-guide" />
+      <div className="d-g4 d-rail d-rail-sz">{resCards.map(({ label, c, note, more, href }) => <a className="d-card d-type" href={href} key={label}>
+        <div className="d-tv"><img src={pic(c.img, 480)} srcSet={picSet(c.img)} sizes="(max-width:900px) 46vw, 260px" alt="" loading="lazy" width="1500" height="1500" /></div>
+        <strong>{label}</strong>{note && <span className="d-emi">{note}</span>}{more && <span className="d-emi">{more}</span>}<span className="d-from">From <b>{money(c.price)}</b></span>
+      </a>)}</div>
     </section>
 
     <section className="d-wrap d-sec" id="big-screens">
