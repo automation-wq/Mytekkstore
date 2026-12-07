@@ -76,25 +76,22 @@ function DCard({ p, tag, tagTone, money, compare }) {
 const Head = ({ h, sub, link, href, children }) => <div className="d-hd"><div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}><div><h2 className="d-h">{h}</h2>{sub && <p className="d-sub">{sub}</p>}</div>{children}</div>{link && <a className="d-link" href={href}>{link}</a>}</div>;
 
 const phone = typeof matchMedia === "function" && matchMedia("(max-width:760px)").matches;
+const W = n => "img/elista/" + n + ".webp";
+const SIZE_SHOT = { 24: "Elista-24in-HD-LED_screen", 32: "T24_screen", 43: "Type-Android_screen", 50: "Type-NonSmart_screen", 55: "T19_screen", 65: "Elista-65in-Google-TV_screen", 75: "Type-QLED_screen", 85: "Type-webOS_screen" };
+const BUDGET_SHOT = ["Elista-24in-HD-LED_main", "Type-Android", "Type-webOS", "Elista-65in-Google-TV_main", "Type-QLED"];
+const RZ_SHOT = { "HD Ready": "T24_main", "Full HD": "Type-NonSmart", "4K Ultra HD": "Type-webOS", "Mini-LED PRO": "T19_main" };
 const RZ_IMG = { "HD Ready": "hd", "Full HD": "fhd", "4K Ultra HD": "4k", "Mini-LED PRO": "mini" }, RZ_M = { "HD Ready": 1.05, "Full HD": 2.07, "4K Ultra HD": 8.29, "Mini-LED PRO": 8.29 };
 function Resolution({ cards, money }) {
-  const [i, setI] = useState(Math.min(2, cards.length - 1)), c = cards[i]; if (!c) return null;
-  return <div className="rz">
-    <div className="rz-l">
-      <span className="rz-kick">The right resolution for you</span>
-      <h2 className="rz-h">See the difference before you buy.</h2>
-      <div className="rz-tabs" role="tablist" aria-label="Resolution">{cards.map((x, k) => <button type="button" role="tab" aria-selected={k === i} className={k === i ? "on" : undefined} onClick={() => setI(k)} key={x.label}><b>{x.short}</b><small>{x.label}</small></button>)}</div>
-      <div className="rz-stat"><b>{c.mp}</b><span>pixels<small>{c.px}{c.label === "Mini-LED PRO" ? " · Mini-LED backlight" : ""}</small></span></div>
-      <div className="rz-bars" aria-hidden="true">{cards.filter(x => x.label !== "Mini-LED PRO").map(x => <div className={x.label === c.label || (c.label === "Mini-LED PRO" && x.label === "4K Ultra HD") ? "on" : undefined} key={x.label}><span>{x.short}</span><i><s style={{ width: Math.round(RZ_M[x.label] / 8.29 * 100) + "%" }} /></i><em>{x.mp}</em></div>)}</div>
-      <p className="rz-best">{c.best}</p>
-      <div className="rz-sizes"><small>Comes in</small>{c.sizes.map(n => <a href={listUrl({ cat: "Televisions", size: n, ...(c.label === "Mini-LED PRO" ? { type: "Mini-LED PRO" } : { res: c.label }) })} key={n}>{n}"</a>)}</div>
-      <div className="rz-cta"><a className="rz-go" href={c.href}>Shop {c.label} TVs <span aria-hidden="true">→</span></a><span>{c.n} TV{c.n === 1 ? "" : "s"} from <b>{money(c.c.price)}</b></span></div>
-    </div>
-    <div className="rz-r">
-      <div className="rz-tv"><div className="rz-screen">{cards.map((x, k) => <img src={"/img/home/res-" + RZ_IMG[x.label] + ".webp"} className={k === i ? "on" : undefined} alt={k === i ? "The same picture at " + x.label + " resolution" : ""} loading="lazy" width="1280" height="720" key={x.label} />)}<b className={"rz-badge" + (c.label === "Mini-LED PRO" ? " red" : "")}>{c.short}</b></div><span className="rz-stand" aria-hidden="true" /></div>
-      <small className="rz-note">Illustration: one picture shown at each resolution.</small>
-    </div>
-  </div>;
+  return <>
+    <div className="d-hd"><div><h2 className="d-h">The right resolution for you</h2><p className="d-sub">More pixels, more detail: the bigger the screen or the closer you sit, the more you need.</p></div><a className="d-link" href="/buying-guide">Buying guide</a></div>
+    <div className="rc-row d-g4 d-rail d-rail-sz">{cards.map(c => <a className={"rc" + (c.label === "Mini-LED PRO" ? " pro" : "")} href={c.href} key={c.label}>
+      <span className="rc-img"><img src={pic(W(RZ_SHOT[c.label]), 480)} srcSet={picSet(W(RZ_SHOT[c.label]))} sizes="(max-width:760px) 44vw, 300px" alt="" loading="lazy" width="1500" height="1500" /><b>{c.short}</b></span>
+      <strong>{c.label}</strong>
+      <span className="rc-px">{c.px} · {c.mp} pixels</span>
+      <span className="rc-best">{c.best}</span>
+      <span className="rc-f"><span>{c.sizes.map(n => n + '"').join(", ")}</span><b>From {money(c.c.price)}</b></span>
+    </a>)}</div>
+  </>;
 }
 export function Home() {
   const { P, money } = useStore();
@@ -140,10 +137,10 @@ export function Home() {
   const types = [
     ["Google TV", "Elista-65in-Google-TV_main", tvs.filter(p => p.os === "Google TV" && typeOf(p) !== "Mini-LED PRO"), listUrl({ cat: "Televisions", os: "Google TV" }), "32\"–85\""],
     ["webOS Hub", "Type-webOS", tvs.filter(p => p.os === "WebOS"), listUrl({ cat: "Televisions", os: "WebOS" }), "Magic Remote"],
-    ["Mini-LED PRO", "Mini-LED-PRO-65in_2", miniAll, listUrl({ cat: "Televisions", type: "Mini-LED PRO" }), "Dolby Vision"],
+    ["Mini-LED PRO", "T19_main", miniAll, listUrl({ cat: "Televisions", type: "Mini-LED PRO" }), "Dolby Vision"],
     ["QLED", "Type-QLED", tvs.filter(p => typeOf(p) === "QLED"), listUrl({ cat: "Televisions", type: "QLED" }), ""],
     ["Budget Smart", "Type-Android", tvs.filter(p => /Android|Coolita/.test(p.os || "")), listUrl({ cat: "Televisions", max: 30000 }), "Android · Coolita"],
-    ["Non-Smart HD", "Type-NonSmart", tvs.filter(p => !p.os), listUrl({ cat: "Televisions", max: 16990 }), ""],
+    ["Non-Smart HD", "T24_main", tvs.filter(p => !p.os), listUrl({ cat: "Televisions", max: 16990 }), ""],
   ];
   const OUTLINE = { 24: "54%", 32: "60%", 43: "66%", 50: "72%", 55: "78%", 65: "84%", 75: "92%", 85: "96%" }; // the design's size cards: an outline that grows with the screen
   const DIST = { 24: "1–1.5 m away", 32: "1.2–2 m away", 43: "1.6–2.5 m away", 50: "2–2.8 m away", 55: "2–3 m away", 65: "2.5–3.5 m away", 75: "3–4 m away", 85: "3.2–4.5 m away" }; // common guidance for 4K and HD screens
@@ -188,17 +185,17 @@ export function Home() {
     <section className="d-wrap d-sec" id="budget">
       <Head h="Shop by budget" sub="Pick your price range: every TV in it, with free delivery and cash on delivery." link="All TVs" href="/televisions" />
       {/* price-led cards, the way Croma and Amazon show "TVs under ₹X": the range first and big, then the sizes, the TV, and where it starts */}
-      <div className="bud-row d-rail d-rail-sz">{budgets.map(({ label, kick, big, n, c, sizes, href }) => <a className="bud" href={href} key={label} aria-label={label + ", " + n + " TVs, from " + money(c.price)}>
+      <div className="bud-row d-rail d-rail-sz">{budgets.map(({ label, kick, big, n, c, sizes, href }, bi) => <a className="bud" href={href} key={label} aria-label={label + ", " + n + " TVs, from " + money(c.price)}>
         <span className="bud-k">{kick}</span><b className="bud-p">{big}</b>
         <span className="bud-sz">{sizes.map(x => <i key={x}>{x}"</i>)}</span>
-        <span className="bud-img"><img src={pic(c.img, 480)} srcSet={picSet(c.img)} sizes="(max-width:760px) 44vw, 240px" alt="" loading="lazy" width="1500" height="1500" /></span>
+        <span className="bud-img"><img src={pic(W(BUDGET_SHOT[bi] || "Type-webOS"), 480)} srcSet={picSet(W(BUDGET_SHOT[bi] || "Type-webOS"))} sizes="(max-width:760px) 44vw, 240px" alt="" loading="lazy" width="1500" height="1500" /></span>
         <span className="bud-f"><span><b>{n} TV{n === 1 ? "" : "s"}</b> from {money(c.price)}</span><em aria-hidden="true">→</em></span>
       </a>)}</div>
     </section>
 
     <section className="d-wrap d-sec" id="sizes">
       <Head h="Shop by size" sub={"Sit 1.5× the screen width away for the best picture. Example: a 55\" TV suits a sofa about 2 metres from the wall."} link="Size guide" href="/buying-guide" />
-      <div className="d-lineup d-rail d-rail-sz">{(used => [...sizes].sort((x, y) => x.n - y.n).map((sz, i) => { const list = bySize(sz.n), want = [/QLED/, /Google/, /Coolita|Android/, /WebOS/, /Mini-LED/, /Google/, /WebOS/][i % 7], screen = p => /_main\.webp$/.test(p.img || "") ? p.img.replace("_main.", "_screen.") : "", sp = list.find(p => screen(p) && !used.has(screen(p)) && want.test(p.name + " " + (p.os || ""))) || list.find(p => screen(p) && !used.has(screen(p))) || list.find(screen), shot = sp && [screen(sp)], _u = sp && used.add(screen(sp)), cm = cmOf(list[0] || {}); return <a className="d-sz" href={listUrl({ cat: "Televisions", size: sz.n })} key={sz.n}>
+      <div className="d-lineup d-rail d-rail-sz">{(used => [...sizes].sort((x, y) => x.n - y.n).map((sz, i) => { const list = bySize(sz.n), want = [/QLED/, /Google/, /Coolita|Android/, /WebOS/, /Mini-LED/, /Google/, /WebOS/][i % 7], screen = p => /_main\.webp$/.test(p.img || "") ? p.img.replace("_main.", "_screen.") : "", sp = list.find(p => screen(p) && !used.has(screen(p)) && want.test(p.name + " " + (p.os || ""))) || list.find(p => screen(p) && !used.has(screen(p))) || list.find(screen), shot = SIZE_SHOT[sz.n] ? [W(SIZE_SHOT[sz.n])] : sp && [screen(sp)], _u = sp && used.add(screen(sp)), cm = cmOf(list[0] || {}); return <a className="d-sz" href={listUrl({ cat: "Televisions", size: sz.n })} key={sz.n}>
         <span className="d-szstage" aria-hidden="true"><span className="d-szscreen" style={{ width: Math.round(34 + (sz.n - 24) / (85 - 24) * 64) + "%" }}>{shot && <img src={pic(shot[0], 480)} alt="" loading="lazy" width="480" height="480" />}</span><span className="d-szstand"></span></span>
         <span className="d-szinfo"><strong>{sz.n}"</strong><small>{cm ? cm + " cm · " : ""}{DIST[sz.n] || ""}</small><span className="d-szroom">{rooms[sz.n] || "Living room"}</span><span className="d-szfrom">from <b>{from(list)}</b></span></span>
       </a>; }))(new Set())}</div>{/* a different screen picture for each size where the catalogue has one */}
@@ -267,9 +264,9 @@ export function Home() {
     <section className="d-wrap d-sec">
       <Head h="Buying guides" link="All guides" href="/buying-guide" />
       <div className="d-g3 d-rail d-rail-guide">
-        <a className="d-card d-guide" href="/buying-guide"><img src={pic("img/elista/webOS-Smart-TV-55in_2.webp", 480)} alt="" loading="lazy" /><div><strong>Which TV size is right for your room?</strong><span className="d-emi">A 2-minute guide with distances for every size.</span></div></a>
-        <a className="d-card d-guide" href="/buying-guide"><img src={pic("img/elista/Cloud-TV-QLED-43in_2.webp", 480)} alt="" loading="lazy" /><div><strong>QLED vs Mini-LED vs 4K LED</strong><span className="d-emi">What the names mean and which is worth paying for.</span></div></a>
-        <a className="d-card d-guide" href="/buying-guide"><img src={pic("img/elista/Google-TV-Xplore-55in_2.webp", 480)} alt="" loading="lazy" /><div><strong>Google TV or webOS Hub?</strong><span className="d-emi">Apps, remotes and voice, compared side by side.</span></div></a>
+        <a className="d-card d-guide" href="/buying-guide"><img src={pic(W("Elista-24in-HD-LED_screen"), 480)} alt="" loading="lazy" /><div><strong>Which TV size is right for your room?</strong><span className="d-emi">A 2-minute guide with distances for every size.</span></div></a>
+        <a className="d-card d-guide" href="/buying-guide"><img src={pic(W("T19_screen"), 480)} alt="" loading="lazy" /><div><strong>QLED vs Mini-LED vs 4K LED</strong><span className="d-emi">What the names mean and which is worth paying for.</span></div></a>
+        <a className="d-card d-guide" href="/buying-guide"><img src={pic(W("Elista-65in-Google-TV_screen"), 480)} alt="" loading="lazy" /><div><strong>Google TV or webOS Hub?</strong><span className="d-emi">Apps, remotes and voice, compared side by side.</span></div></a>
       </div>
     </section>
 

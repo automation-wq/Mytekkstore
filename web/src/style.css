@@ -3541,3 +3541,18 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 @media (max-width:760px) { .rz { margin-inline:-16px; border-radius:0; padding:26px 16px 30px } .rz-tabs button small { display:none } .rz-bars div { grid-template-columns:36px minmax(0,1fr) 66px } .rz-cta { gap:12px } .rz-go { flex:1; justify-content:center } }
 /* the owner's white-background photos: the whole TV on white (no zoom), the same on every card */
 .d-ph.white { background:#fff } .d-ph.white img { object-fit:cover; object-position:50% 50%; transform:none }
+
+/* 8 Dec: white TV photos on the home sections; the resolution cards, simple */
+.d-type.white .d-tv { aspect-ratio:1.3 } .d-type.white .d-tv img { object-fit:cover; object-position:50% 50%; transform:scale(1.12) }
+.bud-img { background:#fff } .bud-img img { object-fit:cover; object-position:50% 50%; transform:scale(1.12) } .bud:hover .bud-img img { transform:scale(1.16) }
+.d-guide img { background:#fff; object-fit:cover; object-position:50% 50% }
+.rc { display:flex; flex-direction:column; gap:6px; min-width:0; padding:14px 14px 16px; border:1px solid #E7E9EE; border-radius:16px; background:#fff; color:#111; text-decoration:none; transition:transform .2s, box-shadow .2s, border-color .2s }
+.rc:hover { transform:translateY(-3px); border-color:#C9D7F3; box-shadow:0 16px 32px -22px rgba(31,79,168,.45); color:#111 }
+.rc-img { position:relative; display:block; aspect-ratio:1.3; border-radius:12px; overflow:hidden; background:#fff; margin-bottom:6px } .rc-img img { width:100%; height:100%; object-fit:cover; transform:scale(1.12) }
+.rc-img b { position:absolute; left:10px; top:10px; padding:3px 10px; border-radius:8px; background:#1F4FA8; color:#fff; font-family:var(--d-font); font-size:14px; font-weight:800 } .rc.pro .rc-img b { background:#BE1421 }
+.rc strong { font-family:var(--d-font); font-size:18px; font-weight:800; letter-spacing:-.02em } .rc-px { font-size:12.5px; color:#5F6775 } .rc-best { font-size:13.5px; line-height:1.45; color:#3F4551 }
+.rc-f { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:auto; padding-top:10px; border-top:1px solid #EEF0F3; font-size:12.5px; color:#5F6775 } .rc-f b { font-size:14px; color:#111; white-space:nowrap }
+@media (max-width:760px) { .rc-f { flex-direction:column; align-items:flex-start; gap:2px } .rc strong { font-size:16px } }
+/* the white photos are re-centred at one scale (8 Dec): shown as they are, no zoom */
+.d-type.white .d-tv img, .bud-img img, .bud:hover .bud-img img, .rc-img img { transform:none } .d-guide img { aspect-ratio:16 / 9; height:auto }
+.d-guide > div { padding-top:16px }
