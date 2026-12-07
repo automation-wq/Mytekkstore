@@ -3465,3 +3465,35 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 .d-stars.none, .stars.none { color:#D4D7DE } .d-stars.none span, .stars.none small { color:#8A909C; font-weight:500 } /* no reviews yet: grey stars */
 @media (min-width:761px) { #deals .d-hd { align-items:center } } /* "All deals" level with the title and the countdown */
 @media (min-width:761px) { .d-slide[data-k="big"] .d-sphoto { background:#21130d } .d-slide[data-k="big"] .d-sphoto img { transform:scale(.8); transform-origin:100% 100% } } /* slide 2: the woman smaller in the frame */
+
+/* Shop by budget, 7 Dec: price-led cards */
+.bud-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px }
+.bud { position:relative; display:flex; flex-direction:column; gap:8px; min-width:0; padding:18px 18px 16px; border:1px solid #E7E9EE; border-radius:18px; background:linear-gradient(170deg,#F2F6FD 0%,#FFFFFF 55%); color:#111; text-decoration:none; overflow:hidden; transition:transform .2s, box-shadow .2s, border-color .2s }
+.bud:hover { transform:translateY(-3px); border-color:#C9D7F3; box-shadow:0 18px 36px -22px rgba(31,79,168,.45); color:#111 }
+.bud-k { font-size:11.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#1F4FA8 }
+.bud-p { font-family:var(--d-font); font-size:30px; font-weight:800; letter-spacing:-.03em; line-height:1.05; white-space:nowrap }
+.bud-sz { display:flex; flex-wrap:wrap; gap:5px } .bud-sz i { font-style:normal; font-size:12px; font-weight:700; padding:3px 8px; border-radius:999px; background:#fff; border:1px solid #E0E2E8; color:#3F4551 }
+.bud-img { display:block; margin:6px -6px 0; aspect-ratio:1.35; overflow:hidden; border-radius:10px } .bud-img img { width:100%; height:100%; object-fit:cover; object-position:50% 40%; transform:scale(1.22); transition:transform .3s } .bud:hover .bud-img img { transform:scale(1.28) }
+.bud-f { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; padding-top:10px; border-top:1px solid #EEF0F3; font-size:13px; color:#5F6775 } .bud-f b { color:#111 }
+.bud-f em { flex:none; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#BE1421; color:#fff; font-style:normal; font-weight:700; transition:transform .2s } .bud:hover .bud-f em { transform:translateX(3px) }
+@media (max-width:1100px) and (min-width:761px) { .bud-row { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media (max-width:760px) { .hp .bud-row { display:grid; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:calc((100% - 10px) / 2.15); gap:10px } .bud { padding:14px 14px 12px; border-radius:16px } .bud-p { font-size:24px } }
+/* The right resolution for you, 7 Dec: sharpness you can see */
+.rsl { display:flex; flex-direction:column; gap:8px; min-width:0; padding:14px 14px 16px; border:1px solid #E7E9EE; border-radius:18px; background:#fff; color:#111; text-decoration:none; transition:transform .2s, box-shadow .2s }
+.rsl:hover { transform:translateY(-3px); box-shadow:0 18px 36px -22px rgba(17,17,17,.35); color:#111 }
+.rsl-pic { position:relative; display:block; aspect-ratio:16 / 10; border-radius:12px; overflow:hidden; background:#0E0F12 } .rsl-pic img { width:100%; height:100%; object-fit:cover; object-position:50% 38%; transform:scale(1.25) }
+.rsl-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(0,0,0,.28) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.28) 1px, transparent 1px); background-size:var(--g) var(--g); pointer-events:none }
+.rsl.glow .rsl-grid { background:radial-gradient(60% 55% at 50% 45%, rgba(255,255,255,.28), transparent 70%) }
+.rsl-tag { position:absolute; left:10px; top:10px; padding:4px 10px; border-radius:8px; background:rgba(255,255,255,.95); font-family:var(--d-font); font-size:15px; font-weight:800; letter-spacing:-.01em; color:#111 } .rsl.glow .rsl-tag { background:#BE1421; color:#fff }
+.rsl-name { margin-top:4px; font-family:var(--d-font); font-size:19px; font-weight:800; letter-spacing:-.02em } .rsl-px { font-size:12.5px; color:#5F6775 }
+.rsl-meter { display:flex; align-items:center; gap:4px } .rsl-meter small { margin-right:6px; font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#8A909C } .rsl-meter i { width:22px; height:6px; border-radius:3px; background:#E7E9EE } .rsl-meter i.on { background:#1F4FA8 } .rsl.glow .rsl-meter i.on { background:#BE1421 }
+.rsl-best { font-size:13.5px; line-height:1.45; color:#3F4551 }
+.rsl-f { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-top:auto; padding-top:10px; border-top:1px solid #EEF0F3; font-size:12.5px; color:#5F6775 } .rsl-f b { font-size:14px; color:#111; white-space:nowrap }
+@media (max-width:760px) { .rsl-name { font-size:17px } .rsl-best { font-size:12.5px } .rsl-meter i { width:16px } }
+/* 7 Dec: the plain TV picture, whole, in the budget and resolution cards; the resolution footer stacks on phones */
+.bud-img { aspect-ratio:1.45; margin:4px 0 0; background:#F7F8FA } .bud-img img { object-fit:contain; transform:none } .bud:hover .bud-img img { transform:scale(1.04) }
+.rsl-pic { background:#F7F8FA } .rsl-pic img { object-fit:contain; transform:none }
+.rsl-f > span { min-width:0 }
+@media (max-width:760px) { .rsl-f { flex-direction:column; align-items:flex-start; gap:2px } }
+/* 7 Dec: the TV's own photo cropped to the screen (the words printed above and below the set fall outside) */
+.bud-img, .rsl-pic { background:#0E0F12 } .bud-img img, .rsl-pic img { object-fit:cover; object-position:50% 50%; transform:scale(1.5) } .bud:hover .bud-img img { transform:scale(1.56) }

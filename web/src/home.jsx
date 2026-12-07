@@ -100,15 +100,17 @@ export function Home() {
   // the design's picks, by catalogue id (26 the 55 inch webOS, 30 the 65 inch Xplore, 20 the 43 inch Coolita, 18 the 65 inch Mini-LED PRO ...)
   const deals = [[26, "Bestseller", "dark"], [30, "Big screen", "gold"], [20, "Value pick", "green"], [18, "Premium", "dark"]].map(([id, tag, tone]) => ({ p: by(id), tag, tone })).filter(x => x.p);
   // owner's sheet, 7 Dec: Bestsellers gives way to Shop by budget, and a new "The right resolution for you" (four cards); both built from the catalogue
-  const BUDGET = [[0, 20000, "Under ₹20,000"], [20000, 35000, "₹20,000 to ₹35,000"], [35000, 70000, "₹35,000 to ₹70,000"], [70000, 100000, "₹70,000 to ₹1 lakh"], [100000, 0, "Above ₹1 lakh"]];
+  const BUDGET = [[0, 20000, "Under ₹20,000", "Under", "₹20K"], [20000, 35000, "₹20,000 to ₹35,000", "Between", "₹20K – 35K"], [35000, 70000, "₹35,000 to ₹70,000", "Between", "₹35K – 70K"],
+    [70000, 100000, "₹70,000 to ₹1 lakh", "Between", "₹70K – 1L"], [100000, 0, "Above ₹1 lakh", "Above", "₹1 Lakh"]];
   const cheapest = list => [...list].sort((a, b) => a.price - b.price)[0], inchList = list => [...new Set(list.map(inchOf))].sort((a, b) => a - b).map(n => n + '"').join(", ");
-  const budgets = BUDGET.map(([a, b, label]) => { const list = tvs.filter(p => (!a || p.price >= a) && (!b || p.price <= b)); return list.length && { label, c: cheapest(list), note: list.length + " TV" + (list.length === 1 ? "" : "s"), more: inchList(list), href: listUrl({ cat: "Televisions", min: a || "", max: b || "" }) }; }).filter(Boolean);
+  const budgets = BUDGET.map(([a, b, label, kick, big]) => { const list = tvs.filter(p => (!a || p.price >= a) && (!b || p.price <= b)); return list.length && { label, kick, big, n: list.length, c: cheapest(list), sizes: [...new Set(list.map(inchOf))].sort((x, y) => x - y), href: listUrl({ cat: "Televisions", min: a || "", max: b || "" }) }; }).filter(Boolean);
   const resOf = p => { const r = ((p.specs || []).find(([k]) => k === "Resolution") || [])[1] || ""; return /Mini-LED/.test(p.name) ? "" : /4K/.test(r) ? "4K Ultra HD" : /Full HD/.test(r) ? "Full HD" : /HD/.test(r) ? "HD Ready" : ""; };
-  const resCards = [["HD Ready", "1366 × 768 · for bedrooms and kitchens, seen up close", { res: "HD Ready" }, p => resOf(p) === "HD Ready"],
-    ["Full HD", "1920 × 1080 · sharp everyday TV for small rooms", { res: "Full HD" }, p => resOf(p) === "Full HD"],
-    ["4K Ultra HD", "3840 × 2160 · four times Full HD, for living rooms", { res: "4K Ultra HD" }, p => resOf(p) === "4K Ultra HD"],
-    ["Mini-LED PRO", "4K with a Mini-LED backlight · the brightest picture, Dolby Vision", { type: "Mini-LED PRO" }, p => /Mini-LED/.test(p.name)]]
-    .map(([label, note, q, is]) => { const list = tvs.filter(is); return list.length && { label, note, more: inchList(list), c: cheapest(list), href: listUrl({ cat: "Televisions", ...q }) }; }).filter(Boolean);
+  // [name, short, pixels, millions of pixels, detail out of 4, grid cell px for the picture, best for, filter, which TVs]
+  const resCards = [["HD Ready", "HD", "1366 × 768", "1 million", 1, 12, "Bedrooms and kitchens, watched from close by", { res: "HD Ready" }, p => resOf(p) === "HD Ready"],
+    ["Full HD", "FHD", "1920 × 1080", "2 million", 2, 8, "Small rooms and everyday TV", { res: "Full HD" }, p => resOf(p) === "Full HD"],
+    ["4K Ultra HD", "4K", "3840 × 2160", "8.3 million", 4, 4, "Living rooms: four times the detail of Full HD", { res: "4K Ultra HD" }, p => resOf(p) === "4K Ultra HD"],
+    ["Mini-LED PRO", "4K+", "3840 × 2160", "8.3 million", 4, 0, "The brightest picture: Mini-LED backlight, Dolby Vision", { type: "Mini-LED PRO" }, p => /Mini-LED/.test(p.name)]]
+    .map(([label, short, px, mp, lvl, cell, best, q, is]) => { const list = tvs.filter(is); return list.length && { label, short, px, mp, lvl, cell, best, more: inchList(list), c: cheapest(list), href: listUrl({ cat: "Televisions", ...q }) }; }).filter(Boolean);
   const big = [...picks([18]), ...[65, 75, 85].map(n => tvs.filter(p => inchOf(p) === n && p.id !== 18).sort((a, b) => a.price - b.price)[0]).filter(Boolean)]; // one row (owner, 7 Dec)
   const cmpPicks = picks([26, 29, 19]);
   const mini = by(19) || by(18);
@@ -164,19 +166,14 @@ export function Home() {
     </section>
 
     <section className="d-wrap d-sec" id="budget">
-      <Head h="Shop by budget" sub="Every TV in your price range, with free delivery and cash on delivery." link="All TVs" href="/televisions" />
-      <div className="d-budget d-rail d-rail-sz">{budgets.map(({ label, c, note, more, href }) => <a className="d-card d-type" href={href} key={label}>
-        <div className="d-tv"><img src={pic(c.img, 480)} srcSet={picSet(c.img)} sizes="(max-width:900px) 46vw, 260px" alt="" loading="lazy" width="1500" height="1500" /></div>
-        <strong>{label}</strong>{note && <span className="d-emi">{note}</span>}{more && <span className="d-emi">{more}</span>}<span className="d-from">From <b>{money(c.price)}</b></span>
+      <Head h="Shop by budget" sub="Pick your price range: every TV in it, with free delivery and cash on delivery." link="All TVs" href="/televisions" />
+      {/* price-led cards, the way Croma and Amazon show "TVs under ₹X": the range first and big, then the sizes, the TV, and where it starts */}
+      <div className="bud-row d-rail d-rail-sz">{budgets.map(({ label, kick, big, n, c, sizes, href }) => <a className="bud" href={href} key={label} aria-label={label + ", " + n + " TVs, from " + money(c.price)}>
+        <span className="bud-k">{kick}</span><b className="bud-p">{big}</b>
+        <span className="bud-sz">{sizes.map(x => <i key={x}>{x}"</i>)}</span>
+        <span className="bud-img"><img src={pic(c.img, 480)} srcSet={picSet(c.img)} sizes="(max-width:760px) 44vw, 240px" alt="" loading="lazy" width="1500" height="1500" /></span>
+        <span className="bud-f"><span><b>{n} TV{n === 1 ? "" : "s"}</b> from {money(c.price)}</span><em aria-hidden="true">→</em></span>
       </a>)}</div>
-    </section>
-
-    <section className="d-wrap d-sec">
-      <div className="d-g3 d-rail d-rail-promo">
-        <a className="d-promo" href="#big-screens"><img src={pic("img/elista/webOS-Smart-TV-85in_2.webp", 960)} srcSet={picSet("img/elista/webOS-Smart-TV-85in_2.webp")} sizes="(max-width:900px) 50vw, 30vw" alt="" loading="lazy" width="1500" height="1500" /><span className="d-ov"></span><div className="d-t">{maxOff > 0 && <span className="d-badge">Up to {maxOff}% off</span>}<h3 className="d-h">65" &amp; above</h3><span>Cinema-size screens from {from(tvs.filter(p => inchOf(p) >= 65))}</span></div></a>
-        <a className="d-promo" href={listUrl({ cat: "Televisions", type: "Mini-LED PRO" })}><img src={pic("img/elista/Mini-LED-PRO-65in_2.webp", 960)} srcSet={picSet("img/elista/Mini-LED-PRO-65in_2.webp")} sizes="(max-width:900px) 50vw, 30vw" alt="" loading="lazy" width="1500" height="1500" /><span className="d-ov"></span><div className="d-t"><span className="d-badge dark">New</span><h3 className="d-h">Mini-LED PRO</h3><span>Dolby Vision · Atmos · from {from(miniAll)}</span></div></a>
-        <a className="d-promo" href={listUrl({ cat: "Televisions", max: 30000 })}><img src={pic("img/elista/Coolita-OS-HD-Smart-TV-32in_2.webp", 960)} srcSet={picSet("img/elista/Coolita-OS-HD-Smart-TV-32in_2.webp")} sizes="(max-width:900px) 50vw, 30vw" alt="" loading="lazy" width="1500" height="1500" /><span className="d-ov"></span><div className="d-t"><span className="d-badge green">Budget</span><h3 className="d-h">Under ₹30,000</h3><span>Smart TVs for bedroom and kitchen</span></div></a>
-      </div>
     </section>
 
     <section className="d-wrap d-sec" id="sizes">
@@ -187,11 +184,24 @@ export function Home() {
       </a>; })}</div>
     </section>
 
+    <section className="d-wrap d-sec" id="types">
+      <Head h="Shop by type" link="All TVs" href="/televisions" />
+      <div className="d-g6 d-rail d-rail-sz">{types.filter(([, , list]) => list.length).map(([name, tile, list, href, note]) => <a className="d-card d-type" href={href} key={name}>
+        <div className="d-tv"><img src={pic("img/elista/" + tile + "_2.webp", 480)} srcSet={picSet("img/elista/" + tile + "_2.webp")} sizes="(max-width:900px) 46vw, 260px" alt="" loading="lazy" width="1500" height="1500" /></div>
+        <strong>{name}</strong>{note && <span className="d-emi">{note.replace(/ · /g, ", ")}</span>}<span className="d-from">From <b>{from(list)}</b></span>{Math.max(...list.map(off)) > 0 && <span className="d-save">Up to {Math.max(...list.map(off))}% off</span>}
+      </a>)}</div>
+    </section>
+
     <section className="d-wrap d-sec" id="resolution">
-      <Head h="The right resolution for you" sub="How sharp a picture you need depends on the size and how close you sit." link="Buying guide" href="/buying-guide" />
-      <div className="d-g4 d-rail d-rail-sz">{resCards.map(({ label, c, note, more, href }) => <a className="d-card d-type" href={href} key={label}>
-        <div className="d-tv"><img src={pic(c.img, 480)} srcSet={picSet(c.img)} sizes="(max-width:900px) 46vw, 260px" alt="" loading="lazy" width="1500" height="1500" /></div>
-        <strong>{label}</strong>{note && <span className="d-emi">{note}</span>}{more && <span className="d-emi">{more}</span>}<span className="d-from">From <b>{money(c.price)}</b></span>
+      <Head h="The right resolution for you" sub="More pixels, more detail: the bigger the screen or the closer you sit, the more you need." link="Buying guide" href="/buying-guide" />
+      {/* each card shows how sharp it is: a pixel grid over the screen that gets finer from HD to 4K, the pixel count, a detail meter */}
+      <div className="rsl-row d-g4 d-rail d-rail-sz">{resCards.map(({ label, short, px, mp, lvl, cell, best, more, c, href }) => <a className={"rsl" + (cell ? "" : " glow")} href={href} key={label}>
+        <span className="rsl-pic"><img src={pic(c.img, 480)} srcSet={picSet(c.img)} sizes="(max-width:760px) 44vw, 300px" alt="" loading="lazy" width="1500" height="1500" /><i className="rsl-grid" style={{ "--g": cell + "px" }} aria-hidden="true" /><b className="rsl-tag">{short}</b></span>
+        <span className="rsl-name">{label}</span>
+        <span className="rsl-px">{px} · {mp} pixels</span>
+        <span className="rsl-meter" role="img" aria-label={"Detail " + lvl + " of 4"}><small>Detail</small>{[1, 2, 3, 4].map(i => <i className={i <= lvl ? "on" : undefined} key={i} />)}</span>
+        <span className="rsl-best">{best}</span>
+        <span className="rsl-f"><span>{more}</span><b>From {money(c.price)}</b></span>
       </a>)}</div>
     </section>
 
@@ -222,14 +232,6 @@ export function Home() {
         <tr><td></td>{cmpPicks.map(p => <td key={p.id}><button type="button" className="d-btn" style={{ height: 46, padding: "0 20px", fontSize: 14 }} data-add={p.id}>{I.cart}Add to cart</button></td>)}</tr>
       </tbody></table></div>
     </section>}
-
-    <section className="d-wrap d-sec">
-      <Head h="Shop by type" link="All TVs" href="/televisions" />
-      <div className="d-g6 d-rail d-rail-sz">{types.filter(([, , list]) => list.length).map(([name, tile, list, href, note]) => <a className="d-card d-type" href={href} key={name}>
-        <div className="d-tv"><img src={pic("img/elista/" + tile + "_2.webp", 480)} srcSet={picSet("img/elista/" + tile + "_2.webp")} sizes="(max-width:900px) 46vw, 260px" alt="" loading="lazy" width="1500" height="1500" /></div>
-        <strong>{name}</strong>{note && <span className="d-emi">{note.replace(/ · /g, ", ")}</span>}<span className="d-from">From <b>{from(list)}</b></span>{Math.max(...list.map(off)) > 0 && <span className="d-save">Up to {Math.max(...list.map(off))}% off</span>}
-      </a>)}</div>
-    </section>
 
     {/* the owner's trust strip (Strip_Trust.jpg) where the design keeps its figures band */}
     <section className="d-strip"><img src={src("Strip_Trust", 960)} srcSet={`${src("Strip_Trust", 960)} 960w, ${src("Strip_Trust")} 1920w`} sizes="100vw" alt="Premium TVs · Multiple Brands · Factory-Direct Prices · No-Cost EMI Options" loading="lazy" width="1920" height="250" /></section>
