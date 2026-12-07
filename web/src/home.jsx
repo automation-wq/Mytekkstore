@@ -58,7 +58,7 @@ function DCard({ p, tag, tagTone, money, compare }) {
   return <div className="d-card d-prod">
     <div className="d-badges">{[d > 0 && <span className="d-badge" key="off">{d}% off</span>, tag && <span className={"d-badge " + (tagTone || "dark")} key="tag">{tag}</span>, n === 0 && <span className="d-badge new" key="new">New in store</span>, twoYear(p) && <span className="d-badge warr" key="warr">1+1 yr warranty</span>].filter(Boolean).slice(0, 2)}</div>{/* two badges at most, in this order, so they always fit on one line */}
     <button type="button" className="d-wish" data-wish={p.id} aria-label="Add to wishlist">{I.heart}</button>
-    <a className="d-ph" href={productUrl(p)} aria-label={title(p)}><img src={pic(p.img, 480)} srcSet={picSet(p.img)} sizes="(max-width:760px) 46vw, 300px" alt="" loading="lazy" width="1500" height="1500" /></a>
+    <a className={"d-ph" + (/_main.webp$/.test(p.img || "") ? " white" : "")} href={productUrl(p)} aria-label={title(p)}><img src={pic(p.img, 480)} srcSet={picSet(p.img)} sizes="(max-width:760px) 46vw, 300px" alt="" loading="lazy" width="1500" height="1500" /></a>
     {n > 0 ? <span className="d-stars">★★★★★ <span>{avg(p).toFixed(1)} ({n})</span></span> : <span className="d-stars none">★★★★★ <span>No reviews yet</span></span>}
     <a className="d-title" href={productUrl(p)}>{title(p)}</a>
     <ul className="d-pts">{(p.features || []).slice(0, 3).map(f => <li key={f}>{f.replace(/ · /g, " & ")}</li>)}</ul>
@@ -198,10 +198,10 @@ export function Home() {
 
     <section className="d-wrap d-sec" id="sizes">
       <Head h="Shop by size" sub={"Sit 1.5× the screen width away for the best picture. Example: a 55\" TV suits a sofa about 2 metres from the wall."} link="Size guide" href="/buying-guide" />
-      <div className="d-lineup d-rail d-rail-sz">{[...sizes].sort((x, y) => x.n - y.n).map((sz, i) => { const list = bySize(sz.n), want = [/QLED/, /Google/, /Coolita|Android/, /WebOS/, /Mini-LED/, /Google/, /WebOS/][i % 7], screen = p => (p.images || []).find(x => !/_info\d/.test(x)) || (/_main\.webp$/.test(p.img || "") ? p.img.replace("_main.", "_screen.") : ""), sp = list.find(p => screen(p) && want.test(p.name + " " + (p.os || ""))) || list.find(screen), shot = sp && [screen(sp)], cm = cmOf(list[0] || {}); return <a className="d-sz" href={listUrl({ cat: "Televisions", size: sz.n })} key={sz.n}>
+      <div className="d-lineup d-rail d-rail-sz">{(used => [...sizes].sort((x, y) => x.n - y.n).map((sz, i) => { const list = bySize(sz.n), want = [/QLED/, /Google/, /Coolita|Android/, /WebOS/, /Mini-LED/, /Google/, /WebOS/][i % 7], screen = p => /_main\.webp$/.test(p.img || "") ? p.img.replace("_main.", "_screen.") : "", sp = list.find(p => screen(p) && !used.has(screen(p)) && want.test(p.name + " " + (p.os || ""))) || list.find(p => screen(p) && !used.has(screen(p))) || list.find(screen), shot = sp && [screen(sp)], _u = sp && used.add(screen(sp)), cm = cmOf(list[0] || {}); return <a className="d-sz" href={listUrl({ cat: "Televisions", size: sz.n })} key={sz.n}>
         <span className="d-szstage" aria-hidden="true"><span className="d-szscreen" style={{ width: Math.round(34 + (sz.n - 24) / (85 - 24) * 64) + "%" }}>{shot && <img src={pic(shot[0], 480)} alt="" loading="lazy" width="480" height="480" />}</span><span className="d-szstand"></span></span>
         <span className="d-szinfo"><strong>{sz.n}"</strong><small>{cm ? cm + " cm · " : ""}{DIST[sz.n] || ""}</small><span className="d-szroom">{rooms[sz.n] || "Living room"}</span><span className="d-szfrom">from <b>{from(list)}</b></span></span>
-      </a>; })}</div>
+      </a>; }))(new Set())}</div>{/* a different screen picture for each size where the catalogue has one */}
     </section>
 
     <section className="d-wrap d-sec" id="types">
