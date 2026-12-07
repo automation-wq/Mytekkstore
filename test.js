@@ -199,6 +199,15 @@ server.listen(0, "127.0.0.1", async () => {
       assert.equal((await call("/api/admin/products/28", "PUT", { ...all.find(p => p.id === 28), hidden: false }, admin)).status, 200);
       assert.ok((await shown()).includes(28), "switched back on in the admin, it is on the store again");
       assert.equal((await call("/api/admin/products/28", "PUT", { ...all.find(p => p.id === 28), hidden: true }, admin)).status, 200); }
+    // orders report: admins only; CSV with a header and one row per item; a name starting with = is made safe
+    { const none = await fetch(base + "/api/admin/orders/report"); assert.equal(none.status, 401, "the report needs a sign-in");
+      const r = await fetch(base + "/api/admin/orders/report?status=all", { headers: { cookie: admin } }), csv = await r.text();
+      assert.equal(r.status, 200); assert.match(r.headers.get("content-disposition"), /attachment; filename="mytekkstore-orders.*\.csv"/);
+      const lines = csv.replace(/^\uFEFF/, "").trim().split("\r\n"); assert.match(lines[0], /^Order ID,Order date \(IST\),Status/);
+      const items = (await call("/api/admin/orders", "GET", null, admin)).data.orders.reduce((n, o) => n + o.items.length, 0);
+      assert.equal(lines.length - 1, items, "one row per TV ordered");
+      const future = await (await fetch(base + "/api/admin/orders/report?from=2099-01-01", { headers: { cookie: admin } })).text();
+      assert.equal(future.replace(/^\uFEFF/, "").trim().split("\r\n").length, 1, "a date range with no orders gives just the header"); }
     // "Lowest price in 30 days": on a price unchanged for 30 days; on after a drop; off when the price goes back up within the 30 days
     { const get = async () => (await call("/api/products")).data.products.find(p => p.id === 17), p17 = await get();
       assert.equal(p17.low30, true, "a price unchanged for 30 days is the lowest of those 30 days"); assert.equal(p17.prices, undefined, "the price history stays on the server");

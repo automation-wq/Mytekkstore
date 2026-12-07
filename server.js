@@ -109,6 +109,7 @@ async function initStore() {
   }));
   if (db.products.length) await sql("INSERT INTO stock (id, n) VALUES " + db.products.map((_, i) => `($${2 * i + 1}, $${2 * i + 2})`).join(", ") + " ON CONFLICT (id) DO NOTHING", db.products.flatMap(p => [String(p.id), p.stock || 0])); // the first run takes the catalogue's counts
   overlayStock(await sql("SELECT id, n FROM stock"));
+  if (applyImageSets()) dirty.add("products"); // the database's copy of the catalogue takes the new picture sets too
   await flush();
   console.log("store: database");
 }
@@ -167,6 +168,11 @@ if (db.products.some(p => p.os === undefined)) {
   db.products.forEach(p => { if (p.os === undefined) p.os = (seed.find(x => x.id === p.id) || {}).os || ""; });
   write("products");
 }
+// The owner's new picture sets (Drive, one folder per TV): a white-frame photo as the main picture, infographics as the gallery. A product
+// takes its set once, only while it still shows the old pictures, so a photo the admin has changed since is never overwritten.
+const IMAGE_SETS = { 25: { from: "img/elista/Non-Smart-HD-TV-24in_1.webp", img: "img/elista/Elista-24in-HD-LED_main.webp", images: [1, 2, 3, 4, 5].map(i => "img/elista/Elista-24in-HD-LED_info" + i + ".webp") } };
+const applyImageSets = () => { let n = 0; for (const p of db.products) { const s = IMAGE_SETS[p.id]; if (s && p.img === s.from) { p.img = s.img; p.images = [...s.images]; p.updated = new Date().toISOString(); n++; } } return n; };
+if (applyImageSets()) write("products");
 // banners (the banner engine: home slides, product heroes, campaign heroes) and campaign pages; SAMPLE content until the admin saves
 const SEED_CONTENT = require("./seed-content.js");
 db.banners = read("banners", null) || SEED_CONTENT.banners;
@@ -1072,9 +1078,32 @@ function readBody(req, limit) {
     req.on("error", reject);
   });
 }
+// Orders report for the store owner: one row per TV ordered (the layout of Amazon's and Flipkart's order reports), dates in IST, between
+// two days inclusive, optionally one status. CSV with a byte-order mark so Excel shows ₹ and Indian names correctly; a cell that starts
+// with = + - @ gets a leading apostrophe so a spreadsheet never runs it as a formula.
+async function ordersReport(req, res) {
+  const user = await currentUser(req);
+  if (!user || !user.admin) { res.writeHead(user ? 403 : 401, { "Content-Type": "application/json; charset=utf-8" }); return res.end(JSON.stringify({ error: user ? "Admins only." : "Please sign in." })); }
+  const q = new URL(req.url, "http://x").searchParams, day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : "";
+  const from = day(q.get("from")), to = day(q.get("to")), status = String(q.get("status") || "all").slice(0, 20);
+  const ist = d => new Date(new Date(d).getTime() + 5.5 * 3600000).toISOString(), istDay = d => ist(d).slice(0, 10), istTime = d => ist(d).slice(0, 16).replace("T", " ");
+  const list = db.orders.filter(o => (!from || istDay(o.at) >= from) && (!to || istDay(o.at) <= to)
+    && (status === "all" || (status === "returns" ? !!o.returnRequest : o.status === status))).sort((a, b) => a.at < b.at ? -1 : 1);
+  const cell = v => { let s = v === undefined || v === null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const head = ["Order ID", "Order date (IST)", "Status", "Payment", "Customer", "Phone", "Email", "Address", "PIN code", "State", "Product ID", "Brand", "Product", "Qty", "Unit price (₹)", "Line total (₹)",
+    "Order subtotal (₹)", "Discount (₹)", "Coupon", "Order total (₹)", "Invoice no", "Invoice date", "Delivered on", "Return", "Policies agreed (version)"];
+  const rows = list.flatMap(o => o.items.map(i => [o.id, istTime(o.at), o.status, o.pay, o.name, o.phone, o.email, o.address, o.pin, o.state, i.id, i.brand, i.name, i.qty, i.price, i.price * i.qty,
+    o.subtotal, o.discount || 0, o.coupon || "", o.total, (o.invoice || {}).no || "", o.invoice ? istDay(o.invoice.date) : "", o.deliveredAt ? istDay(o.deliveredAt) : "",
+    o.returnRequest ? o.returnRequest.status : "", o.agreed || ""]));
+  const csv = "\uFEFF" + [head, ...rows].map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
+  const name = "mytekkstore-orders" + (from ? "-" + from : "") + (to ? "-to-" + to : "") + (status !== "all" ? "-" + status.toLowerCase() : "") + ".csv";
+  res.writeHead(200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="' + name + '"', "Cache-Control": "no-store", "X-Robots-Tag": "noindex" });
+  res.end(csv);
+}
 async function handleApi(req, res, pathname) {
   if (!SITE && req.headers.host) SITE = siteUrl(req); // the address order messages link to
-  if (pathname === "/api/pay/webhook" && req.method === "POST") return razorpayWebhook(req, res); // signed raw body, no session, no origin
+  if (pathname === "/api/pay/webhook" && req.method === "POST") return razorpayWebhook(req, res);
+  if (pathname === "/api/admin/orders/report" && req.method === "GET") return ordersReport(req, res); // signed raw body, no session, no origin
   const send = (code, obj) => { res.writeHead(code, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }); res.end(JSON.stringify(obj)); };
   try {
     let body = {};

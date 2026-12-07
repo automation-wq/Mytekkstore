@@ -3497,3 +3497,9 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 @media (max-width:760px) { .rsl-f { flex-direction:column; align-items:flex-start; gap:2px } }
 /* 7 Dec: the TV's own photo cropped to the screen (the words printed above and below the set fall outside) */
 .bud-img, .rsl-pic { background:#0E0F12 } .bud-img img, .rsl-pic img { object-fit:cover; object-position:50% 50%; transform:scale(1.5) } .bud:hover .bud-img img { transform:scale(1.56) }
+
+/* admin orders report, 7 Dec */
+.ad-hd .ad-btn.ghost { align-self:center }
+.ad-report { margin:0 0 16px; padding:16px; display:grid; gap:12px }
+.ad-rep-picks { display:flex; flex-wrap:wrap; gap:6px } .ad-rep-picks button { height:32px; padding:0 12px; border:1px solid #E0E2E8; border-radius:999px; background:#fff; font:inherit; font-size:13px; font-weight:600; cursor:pointer } .ad-rep-picks button.on { background:#111; border-color:#111; color:#fff }
+.ad-rep-row { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px } .ad-rep-row .ad-f { min-width:150px } .ad-rep-row .ad-btn { text-decoration:none }

@@ -111,15 +111,33 @@ function Home({ d, money, CFG, counts, go }) { // d.bizReady: the store can issu
   </section>;
 }
 
+// the orders report: a date range (quick picks or any two days) and a status; the file comes from /api/admin/orders/report
+function Report({ f }) {
+  const iso = t => new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10), now = new Date(), y = now.getFullYear(), m = now.getMonth();
+  const PICKS = [["Today", iso(now), iso(now)], ["Last 7 days", iso(new Date(now - 6 * 864e5)), iso(now)], ["This month", iso(new Date(y, m, 1)), iso(now)], ["Last month", iso(new Date(y, m - 1, 1)), iso(new Date(y, m, 0))], ["All time", "", ""]];
+  const [from, setFrom] = useState(PICKS[2][1]), [to, setTo] = useState(PICKS[2][2]), [st, setSt] = useState(f);
+  const href = "/api/admin/orders/report?" + new URLSearchParams({ from, to, status: st }).toString();
+  return <div className="ad-card ad-report">
+    <div className="ad-rep-picks">{PICKS.map(([l, a, b]) => <button type="button" className={from === a && to === b ? "on" : ""} onClick={() => { setFrom(a); setTo(b); }} key={l}>{l}</button>)}</div>
+    <div className="ad-rep-row">
+      <label className="ad-f">From<input className="ad-in" type="date" value={from} max={to || undefined} onChange={e => setFrom(e.target.value)} /></label>
+      <label className="ad-f">To<input className="ad-in" type="date" value={to} min={from || undefined} onChange={e => setTo(e.target.value)} /></label>
+      <label className="ad-f">Status<select className="ad-in" value={st} onChange={e => setSt(e.target.value)}>{[["all", "All orders"], ["Placed", "To confirm"], ["Confirmed", "To ship"], ["Shipped", "Shipped"], ["Delivered", "Delivered"], ["returns", "Returns"], ["Cancelled", "Cancelled"]].map(([k, l]) => <option value={k} key={k}>{l}</option>)}</select></label>
+      <a className="ad-btn" href={href} download>Download (.csv)</a>
+    </div>
+    <p className="ad-note">One row per TV ordered: order, customer, address, product, quantity, prices, coupon, invoice number and return. Opens in Excel or Google Sheets.</p>
+  </div>;
+}
 function Orders({ d, money, reload, toast, route }) {
-  const [f, setF] = useState(route.arg || "all"), [q, setQ] = useState(""), [open, setOpen] = useState(location.hash.split("/")[2] || null);
+  const [rep, setRep] = useState(false), [f, setF] = useState(route.arg || "all"), [q, setQ] = useState(""), [open, setOpen] = useState(location.hash.split("/")[2] || null);
   const FILTERS = [["all", "All"], ["Placed", "To confirm"], ["Confirmed", "To ship"], ["Shipped", "Shipped"], ["Delivered", "Delivered"], ["returns", "Returns"], ["Cancelled", "Cancelled"]];
   const is = (o, k) => k === "all" || (k === "returns" ? openReturn(o) : o.status === k);
   const qq = q.trim().toLowerCase();
   const list = d.orders.filter(o => is(o, f) && (!qq || [o.id, o.name, o.phone, o.pin, ...o.items.map(i => i.brand + " " + i.name)].join(" ").toLowerCase().includes(qq))).reverse();
   const cur = open && d.orders.find(o => o.id === open);
   return <section>
-    <div className="ad-hd"><div><h1>Orders</h1><p>{d.orders.length} in all · newest first</p></div></div>
+    <div className="ad-hd"><div><h1>Orders</h1><p>{d.orders.length} in all · newest first</p></div><button type="button" className="ad-btn ghost" onClick={() => setRep(!rep)} aria-expanded={rep}>Download report</button></div>
+    {rep && <Report f={f} />}
     <div className="ad-tabs" role="tablist">{FILTERS.map(([k, label]) => <button type="button" role="tab" aria-selected={f === k} className={f === k ? "on" : ""} onClick={() => setF(k)} key={k}>{label}<i>{d.orders.filter(o => is(o, k)).length}</i></button>)}</div>
     <div className="ad-tools"><input type="search" className="ad-in" placeholder="Search by order number, customer, phone, pincode or TV" value={q} onChange={e => setQ(e.target.value)} aria-label="Search orders" /></div>
     {list.length ? <div className="ad-table"><table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead><tbody>
