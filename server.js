@@ -407,13 +407,17 @@ function inWords(amount) { // the Indian way: crore, lakh, thousand
 const routes = [];
 const on = (method, pattern, fn, need) => routes.push({ method, re: new RegExp("^/api/" + pattern + "$"), fn, need });
 
-// "Lowest price in 30 days" (owner, 7 Dec 2026), the rule the big stores use: the price came down within the last 30 days and is now the
-// lowest it has been at any moment of those 30 days. p.prices records every change of price; a price that never changed never claims it.
-const DAY = 86400000;
+// "Lowest price in 30 days" (owner, 7 Dec 2026): the price now is the lowest it has been at any moment of the last 30 days, whether it came
+// down or stayed the same (owner's choice). The TV must have been on sale at a known price for all 30 days: a TV added, or a price raised,
+// within them does not claim it. p.prices records every change of price from HISTORY_FROM; before that, a product's price is known to be
+// unchanged since its last edit.
+const DAY = 86400000, HISTORY_FROM = Date.parse("2026-12-07T00:00:00+05:30");
 const low30 = p => {
-  const h = p.prices || [], start = Date.now() - 30 * DAY; if (h.length < 2) return false;
-  const before = h.filter(x => Date.parse(x.at) <= start), during = h.filter(x => Date.parse(x.at) > start), seen = [...before.slice(-1), ...during].map(x => x.price);
-  return during.length > 0 && seen.some(v => v > p.price) && seen.every(v => v >= p.price);
+  const start = Date.now() - 30 * DAY, h = p.prices || [];
+  if (!h.length) { const u = Date.parse(p.updated || 0) || 0; return Math.min(u, HISTORY_FROM) <= start; }
+  if (Date.parse(h[0].at) > start) return false; // on sale for less than 30 days
+  const seen = [...h.filter(x => Date.parse(x.at) <= start).slice(-1), ...h.filter(x => Date.parse(x.at) > start)].map(x => x.price);
+  return seen.every(v => v >= p.price);
 };
 const publicProduct = ({ prices, ...p }) => ({ ...p, low30: low30({ ...p, prices }), reviews: (p.reviews || []).map(({ userId, ...r }) => r), questions: (p.questions || []).map(({ userId, answers, ...q }) => ({ ...q, answers: (answers || []).map(({ userId: u, ...a }) => a) })) });
 on("GET", "products", ({ req, user }) => ({ products: (user && user.admin && /[?&]all=1\b/.test(req.url) ? db.products.map(p => ({ ...p, hidden: hiddenP(p) })) : live()).map(publicProduct) })); // the admin asks for all=1 to see hidden categories

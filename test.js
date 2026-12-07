@@ -199,13 +199,16 @@ server.listen(0, "127.0.0.1", async () => {
       assert.equal((await call("/api/admin/products/28", "PUT", { ...all.find(p => p.id === 28), hidden: false }, admin)).status, 200);
       assert.ok((await shown()).includes(28), "switched back on in the admin, it is on the store again");
       assert.equal((await call("/api/admin/products/28", "PUT", { ...all.find(p => p.id === 28), hidden: true }, admin)).status, 200); }
-    // "Lowest price in 30 days": never on a price that has not changed; on after a drop; off again when the price goes back up
+    // "Lowest price in 30 days": on a price unchanged for 30 days; on after a drop; off when the price goes back up within the 30 days
     { const get = async () => (await call("/api/products")).data.products.find(p => p.id === 17), p17 = await get();
-      assert.equal(p17.low30, false, "an unchanged price makes no lowest-price claim"); assert.equal(p17.prices, undefined, "the price history stays on the server");
+      assert.equal(p17.low30, true, "a price unchanged for 30 days is the lowest of those 30 days"); assert.equal(p17.prices, undefined, "the price history stays on the server");
       assert.equal((await call("/api/admin/products/17", "PUT", { ...p17, price: p17.price - 5000 }, admin)).status, 200);
       assert.equal((await get()).low30, true, "after a price drop it is the lowest price in 30 days");
       assert.equal((await call("/api/admin/products/17", "PUT", { ...p17 }, admin)).status, 200);
       assert.equal((await get()).low30, false, "back up to the old price, the claim goes"); }
+    { const np = (await call("/api/admin/products", "POST", { brand: "Elista", cat: "Televisions", name: "Low30 Test TV", price: 20000, mrp: 20000, stock: 1, img: "img/p1.jpg" }, admin)).data.product;
+      assert.equal((await call("/api/products")).data.products.find(p => p.id === np.id).low30, false, "a TV added today has no 30 days of prices yet");
+      await call("/api/admin/products/" + np.id, "DELETE", null, admin); }
     // reopening a cancelled order takes the stock again, and is refused once someone else has bought it
     const p4 =(await call("/api/products")).data.products.find(p => p.id === 15);
     assert.equal((await call("/api/admin/products/15", "PUT", { ...p4, stock: 3 }, admin)).status, 200); // only 3 left of this TV
