@@ -353,7 +353,9 @@ async function run() {
     assert.equal(await b.ev(`document.querySelectorAll(".sizerow").length`), 0, "no shop-by-size rows on the home page (client decision 2026-10-09; sizes live on the category pages)");
     assert.ok(await b.ev(`document.querySelectorAll(".d-faq > details").length >= 5`), "the questions people ask before buying, on the home page");
     await b.goto(base + "/product.html?id=1");
-    assert.ok(await b.ev(`!!document.querySelector(".pdp .emiline") && document.querySelectorAll(".pofs div").length === 3`), "EMI line and offers box on the product page");
+    assert.ok(await b.ev(`!!document.querySelector(".pdp .emiline") && document.querySelectorAll(".poff-c").length === 4`), "EMI line and offers box on the product page: three bank offers and No Cost EMI");
+    { const here = location => b.ev(`[...document.querySelectorAll(".chip.sw")].map(a => a.getAttribute("href")).join(" ")`); await b.goto(base + "/product.html?id=18"); await sleep(300);
+      const mini = await here(); assert.ok(mini.split(" ").length === 2 && /mini-led/.test(mini) && !/xplore|coolita|cloud/.test(mini), "a Mini-LED page offers only the Mini-LED sizes: " + mini); }
     assert.ok(await b.ev(`document.querySelectorAll("#t-specs .specgroup").length >= 3`), "grouped specifications on the product page");
     assert.ok(await b.ev(`!!document.querySelector(".qna h2")`), "the Q&A section is on the product page");
 

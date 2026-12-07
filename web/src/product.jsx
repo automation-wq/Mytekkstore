@@ -6,7 +6,7 @@ import { useStore } from "./store.jsx";
 import { api, qs, load, save, track, whenShown } from "./api.js";
 import { Photo, Stars, Buy, Heart, Row, Box, Form, Ico, Icon, Qa, BankStrip } from "./components.jsx";
 import { Banner } from "./banner.jsx";
-import { brandLogo, DEFAULT_FEATURES, BANK_OFFERS, WARRANTY_QA, SPEC_GROUPS, osUrl, autoStory, aplusExtras, callouts, cutout, galleryOf, GALLERY_LABELS, life, specIcon, catSizes, catUrl, brandUrl, off, avg, starRow, etaText, emiPlans, productUrl, pic, picSet } from "./data.js";
+import { brandLogo, DEFAULT_FEATURES, BANK_OFFERS, bankSaving, WARRANTY_QA, SPEC_GROUPS, osUrl, autoStory, aplusExtras, callouts, cutout, galleryOf, GALLERY_LABELS, life, specIcon, catSizes, catUrl, brandUrl, off, avg, starRow, etaText, emiPlans, productUrl, pic, picSet } from "./data.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -110,9 +110,13 @@ export function Product() {
   const share = encodeURIComponent(location.href), shareText = encodeURIComponent(p.brand + " " + p.name + " at Mytekkstore");
   // the other sizes of this kind of product (TVs by inch, washing machines by kg, ACs by ton): same brand first, else any brand
   const { S, sizeOf, all } = catSizes(P, p.cat), mine = sizeOf(p);
-  const sizes = all.length > 1 ? [...all].sort((a, b) => a.n - b.n).map(s => {
-    const same = P.filter(x => x.cat === p.cat && (sizeOf(x) || {}).label === s.label);
-    return { s, t: same.find(x => x.brand === p.brand) || same[0], on: !!mine && mine.label === s.label };
+  // the size buttons offer the sizes of this TV's own range only, as Elista's size chart groups them (owner, 7 Dec): a Google TV page shows the
+  // Google TV sizes, a Mini-LED page its two sizes; within a range a QLED model leads to the QLED model of the other size
+  const range = x => /Mini-LED/.test(x.name) ? "Mini LED" : x.os || "Non-smart", qled = x => /QLED/.test(x.name), kin = P.filter(x => x.cat === p.cat && range(x) === range(p));
+  const mineAll = all.filter(s => kin.some(x => (sizeOf(x) || {}).label === s.label));
+  const sizes = mineAll.length > 1 ? [...mineAll].sort((a, b) => a.n - b.n).map(s => {
+    const same = kin.filter(x => (sizeOf(x) || {}).label === s.label);
+    return { s, t: same.find(x => qled(x) === qled(p)) || same[0], on: !!mine && mine.label === s.label };
   }) : [];
   // add-on box: one in-stock product from each other category, same brand first, biggest discount first
   const picks = P.filter(x => x.cat !== p.cat && x.stock > 0).sort((a, b) => (b.brand === p.brand) - (a.brand === p.brand) || off(b) - off(a))
@@ -152,12 +156,19 @@ export function Product() {
         {p.emi && <><p className="emiline">From <b>{money(Math.ceil(p.price / 9))}/month</b> with No Cost EMI over 9 months · <a className="alink" href="/offers">See offers</a></p>
           <details className="emiplans"><summary>View EMI plans</summary><table className="specs"><tbody>{emiPlans(p.price).map(([n, m]) => <tr key={n}><th>{n} months</th><td><b>{money(m)}</b>/month · {money(0)} interest · {money(p.price)} in total</td></tr>)}</tbody></table>
             <p className="muted">On participating bank credit cards, subject to the bank's terms. <a className="alink" href="/offers">See all offers</a></p></details></>}
-        <div className="pofs"><b>Offers</b>{BANK_OFFERS.slice(0, 3).map(([bank, big, note, c]) => <div style={{ "--bc": c }} key={bank}><b>{big}</b><span>{note}</span></div>)}<a href="/offers">See all offers →</a></div>
+        {/* offers, as Amazon's and Croma's product pages show them: one card per offer with what it saves on this TV, side by side (owner, 7 Dec) */}
+        <div className="poff"><div className="poff-h"><b>Offers on this TV</b><a href="/offers">See all offers</a></div>
+          <div className="poff-row">{[...BANK_OFFERS].sort((a, b) => /EMI/.test(a[0]) - /EMI/.test(b[0])).filter(o => !/EMI/.test(o[0]) || p.emi).map(o => {
+            const [bank, big, terms, c] = o, emi = /EMI/.test(bank), sv = bankSaving(o, p.price), inr = n => "₹" + Math.round(n).toLocaleString("en-IN"), plans = emiPlans(p.price);
+            return <a className="poff-c" href="/offers#bank-terms" style={{ "--bc": emi ? "#1F4FA8" : c }} key={bank}>
+              <small>{emi ? "No Cost EMI" : "Bank offer"}</small>
+              <b>{emi ? <>{inr(plans[plans.length - 1][1])}/month for {plans[plans.length - 1][0]} months</> : sv.ok ? <>Save {inr(sv.v)} with {bank}</> : <>{big} with {bank}</>}</b>
+              <span>{emi ? "0% interest. " + terms : sv.ok ? terms : "On orders above " + inr(sv.min) + "."}</span></a>; })}</div></div>
         <p style={{ marginTop: 12 }}>{stock} <span className="muted" style={{ fontSize: 13 }}>· Sold by Mytekkstore</span></p>
         {p.stock > 0 && p.stock <= 10 && <div className="stockbar"><span>Hurry, only {p.stock} left in stock</span><i><b style={{ width: p.stock * 10 + "%" }}></b></i></div>}
         {sizes.length > 0 && <div className="sizes"><span>{S.by}</span>{sizes.map(({ s, t, on }) => <a className={"chip sw" + (on ? " on" : "")} href={productUrl(t)} aria-current={on ? "page" : undefined} key={s.label}><b>{s.label.replace(/ TVs$/, "")}</b><small>{money(t.price)}</small></a>)}</div>}
         {ks ? <div className="kspec"><div className="ks-head"><b>Key specifications</b><a className="alink" href="#tabs" data-tab="t-specs">All specifications →</a></div>
-          <div className="ks-stats">{ks.stats.map(([big, small]) => <div className="ks-stat" key={small}><b>{big}</b><small>{small}</small></div>)}</div>
+          <div className="ks-stats">{ks.stats.map(([big, small]) => <div className="ks-stat" key={small}><b className={big.length > 6 ? "long" : undefined}>{big}</b><small>{small}</small></div>)}</div>
           <div className="ks-rows">{ks.rows.map(([k, v]) => <div className="ks-row" key={k}><Ico shapes={specIcon(k)} /><small>{k}</small><b>{v}</b></div>)}</div></div>
         : feats.length > 0 && <div className="fstrip"><b className="fhead">Key specifications</b>{feats.map(([k, v]) => <div className="ft" key={k}><Ico shapes={specIcon(k)} /><span><small>{k}</small><b>{v}</b></span></div>)}<a className="alink" href="#tabs" data-tab="t-specs">All specifications →</a></div>}
         <div className="pill"><i></i><b>Free delivery</b><span>usually by {etaText()} · cash on delivery available</span></div>

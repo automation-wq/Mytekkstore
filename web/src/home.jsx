@@ -3,7 +3,7 @@
 // ([PRICE], [XX]% OFF, [n], [City], [X] days) are filled from the catalogue or left out when the store has nothing honest to show.
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "./store.jsx";
-import { BANK_OFFERS, off, emiPlans, etaText, productUrl, listUrl, catSizes, pic, picSet, avg, brandLogo } from "./data.js";
+import { BANK_OFFERS, bankSaving, off, emiPlans, etaText, productUrl, listUrl, catSizes, pic, picSet, avg, brandLogo } from "./data.js";
 
 const HOME = "img/home/";
 const src = (name, w) => "/" + HOME + name + (w ? "-" + w : "") + ".webp";
@@ -99,9 +99,7 @@ export function Home() {
   // the design's picks, by catalogue id (26 the 55 inch webOS, 30 the 65 inch Xplore, 20 the 43 inch Coolita, 18 the 65 inch Mini-LED PRO ...)
   const deals = [[26, "Bestseller", "dark"], [30, "Big screen", "gold"], [20, "Value pick", "green"], [18, "Premium", "dark"]].map(([id, tag, tone]) => ({ p: by(id), tag, tone })).filter(x => x.p);
   const best = picks([3, 27, 11, 14]);
-  const under = [...tvs].sort((a, b) => a.price - b.price).slice(0, 8);
-  const big = [...tvs.filter(p => inchOf(p) >= 65).sort((a, b) => inchOf(a) - inchOf(b) || a.price - b.price), ...picks([19])].slice(0, 8);
-  const living = picks([29, 26, 28, 20]);
+  const big = [...picks([18]), ...[65, 75, 85].map(n => tvs.filter(p => inchOf(p) === n && p.id !== 18).sort((a, b) => a.price - b.price)[0]).filter(Boolean)]; // one row (owner, 7 Dec)
   const cmpPicks = picks([26, 29, 19]);
   const mini = by(19) || by(18);
   const miniAll = tvs.filter(p => typeOf(p) === "Mini-LED PRO");
@@ -112,7 +110,7 @@ export function Home() {
     ["webOS Hub", "webOS-Smart-TV-55in", tvs.filter(p => p.os === "WebOS"), listUrl({ cat: "Televisions", os: "WebOS" }), "Magic Remote"],
     ["Mini-LED PRO", "Mini-LED-PRO-65in", miniAll, listUrl({ cat: "Televisions", type: "Mini-LED PRO" }), "Dolby Vision"],
     ["QLED", "Cloud-TV-QLED-43in", tvs.filter(p => typeOf(p) === "QLED"), listUrl({ cat: "Televisions", type: "QLED" }), ""],
-    ["Budget Smart", "Coolita-OS-FHD-Smart-TV-43in", tvs.filter(p => /Android|Coolita/.test(p.os || "")), "#under-30000", "Android · Coolita"],
+    ["Budget Smart", "Coolita-OS-FHD-Smart-TV-43in", tvs.filter(p => /Android|Coolita/.test(p.os || "")), listUrl({ cat: "Televisions", max: 30000 }), "Android · Coolita"],
     ["Non-Smart HD", "Non-Smart-HD-TV-32in", tvs.filter(p => !p.os), listUrl({ cat: "Televisions", max: 16990 }), ""],
   ];
   const OUTLINE = { 24: "54%", 32: "60%", 43: "66%", 50: "72%", 55: "78%", 65: "84%", 75: "92%", 85: "96%" }; // the design's size cards: an outline that grows with the screen
@@ -164,13 +162,8 @@ export function Home() {
       <div className="d-g3 d-rail d-rail-promo">
         <a className="d-promo" href="#big-screens"><img src={pic("img/elista/webOS-Smart-TV-85in_2.webp", 960)} srcSet={picSet("img/elista/webOS-Smart-TV-85in_2.webp")} sizes="(max-width:900px) 50vw, 30vw" alt="" loading="lazy" width="1500" height="1500" /><span className="d-ov"></span><div className="d-t">{maxOff > 0 && <span className="d-badge">Up to {maxOff}% off</span>}<h3 className="d-h">65" &amp; above</h3><span>Cinema-size screens from {from(tvs.filter(p => inchOf(p) >= 65))}</span></div></a>
         <a className="d-promo" href={listUrl({ cat: "Televisions", type: "Mini-LED PRO" })}><img src={pic("img/elista/Mini-LED-PRO-65in_2.webp", 960)} srcSet={picSet("img/elista/Mini-LED-PRO-65in_2.webp")} sizes="(max-width:900px) 50vw, 30vw" alt="" loading="lazy" width="1500" height="1500" /><span className="d-ov"></span><div className="d-t"><span className="d-badge dark">New</span><h3 className="d-h">Mini-LED PRO</h3><span>Dolby Vision · Atmos · from {from(miniAll)}</span></div></a>
-        <a className="d-promo" href="#under-30000"><img src={pic("img/elista/Coolita-OS-HD-Smart-TV-32in_2.webp", 960)} srcSet={picSet("img/elista/Coolita-OS-HD-Smart-TV-32in_2.webp")} sizes="(max-width:900px) 50vw, 30vw" alt="" loading="lazy" width="1500" height="1500" /><span className="d-ov"></span><div className="d-t"><span className="d-badge green">Budget</span><h3 className="d-h">Under ₹30,000</h3><span>Smart TVs for bedroom and kitchen</span></div></a>
+        <a className="d-promo" href={listUrl({ cat: "Televisions", max: 30000 })}><img src={pic("img/elista/Coolita-OS-HD-Smart-TV-32in_2.webp", 960)} srcSet={picSet("img/elista/Coolita-OS-HD-Smart-TV-32in_2.webp")} sizes="(max-width:900px) 50vw, 30vw" alt="" loading="lazy" width="1500" height="1500" /><span className="d-ov"></span><div className="d-t"><span className="d-badge green">Budget</span><h3 className="d-h">Under ₹30,000</h3><span>Smart TVs for bedroom and kitchen</span></div></a>
       </div>
-    </section>
-
-    <section className="d-wrap d-sec" id="under-30000">
-      <Head h="Under ₹30,000" sub="Smart TVs for bedrooms, kitchens and first homes." link="View all" href={listUrl({ cat: "Televisions", max: 30000 })} />
-      <div className="d-g4 d-rail">{under.map(p => <DCard p={p} money={money} compare={compare} key={p.id} />)}</div>
     </section>
 
     <section className="d-wrap d-sec" id="sizes">
@@ -208,11 +201,6 @@ export function Home() {
         <tr><td></td>{cmpPicks.map(p => <td key={p.id}><button type="button" className="d-btn" style={{ height: 46, padding: "0 20px", fontSize: 14 }} data-add={p.id}>{I.cart}Add to cart</button></td>)}</tr>
       </tbody></table></div>
     </section>}
-
-    <section className="d-wrap d-sec">
-      <Head h={"Living-room favourites: 50\" and 55\""} sub="The sizes most Indian living rooms are built for." link="View all" href={listUrl({ cat: "Televisions", size: 55 })} />
-      <div className="d-g4 d-rail">{living.map(p => <DCard p={p} money={money} compare={compare} key={p.id} />)}</div>
-    </section>
 
     <section className="d-wrap d-sec">
       <Head h="Shop by type" link="All TVs" href="/televisions" />
@@ -273,13 +261,11 @@ export function BankPanel({ tvs, calc = true }) {
   // the bank's colour and what it saves on the chosen TV, worked out from the offer's own terms; right, a No Cost EMI calculator where the
   // customer picks the TV and the months. Indian cards and EMI exist only in rupees, whatever display currency the header shows.
   const { country } = useStore(), money = n => "₹" + Math.round(n).toLocaleString("en-IN"), num = t => +String(t || "").replace(/[^\d]/g, "");
-  const emi = BANK_OFFERS.find(x => /EMI/.test(x[0])), banks = BANK_OFFERS.filter(x => x !== emi);
+  const emi = BANK_OFFERS.find(x => /EMI/.test(x[0])), banks = BANK_OFFERS.filter(x => x !== emi), saving = o => bankSaving(o, tv.price);
   const list = tvs.filter(x => x.emi).sort((p, q) => p.price - q.price), short = p => p.name.replace(/^\d+ cm \((\d+) inch\) /, '$1" ');
   const [id, setId] = useState(list[0] ? list[0].id : 0), [m, setM] = useState(9);
   const tv = list.find(x => x.id === +id) || list[0]; if (!tv) return null;
   const plans = emiPlans(tv.price), cur = plans.find(([n]) => n === m) || plans[plans.length - 1];
-  const saving = ([, big, terms, , chip]) => { const min = num((/Min\. order ₹([\d,]+)/.exec(chip || "") || [])[1]), pct = (/(\d+)% off/.exec(big) || [])[1], cap = num((/Up to ₹([\d,]+)/.exec(terms) || [])[1]), flat = num((/₹([\d,]+) off/.exec(big) || [])[1]);
-    if (tv.price < min) return { ok: false, min }; return { ok: true, v: pct ? Math.min(Math.round(tv.price * pct / 100), cap || Infinity) : flat }; };
   return <>
     <div className={"bk-panel" + (calc ? "" : " one")}>
       <div className="bk-list"><p className="bk-eye">Instant bank discounts {calc && <span>on {short(tv)}</span>}</p>

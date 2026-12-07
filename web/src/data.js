@@ -218,6 +218,13 @@ export const BANK_OFFERS = [
   ["No Cost EMI", "0% interest", "3, 6 or 9 months on HDFC, ICICI, SBI, Axis and Kotak cards.", "#111111", "Interest borne by us", "0% interest", "Choose at checkout"],
   ["Axis Bank", "₹1,000 off", "On Axis Bank cards for orders above ₹25,000.", "#97144D", "Min. order ₹25,000 · Limited period", "Instant", "No code needed"],
 ];
+// what a bank offer saves on a price, read from the offer's own words: "10% off" stopped at "Up to ₹2,000", or a flat "₹1,500 off";
+// ok is false below the offer's minimum order
+export const bankSaving = ([, big, terms, , chip], price) => {
+  const num = t => +String(t || "").replace(/[^\d]/g, ""), min = num((/Min\. order ₹([\d,]+)/.exec(chip || "") || [])[1]);
+  const pct = +((/(\d+)% off/.exec(big) || [])[1] || 0), cap = num((/Up to ₹([\d,]+)/.exec(terms) || [])[1]), flat = num((/₹([\d,]+) off/.exec(big) || [])[1]);
+  return { min, ok: price >= min, v: pct ? Math.min(Math.round(price * pct / 100), cap || Infinity) : flat };
+};
 // The festive offers page. Set ends to a date such as "2026-11-15T23:59:59+05:30" to show a live countdown; empty hides it.
 export const FESTIVE = { title: "Festive Offers", sub: "Big savings on Elista Smart TVs", ends: "" };
 
