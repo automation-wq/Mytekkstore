@@ -342,12 +342,14 @@ async function run() {
     assert.equal(await b.ev(`document.querySelector(".l0.cur .l0link").textContent`), "Best Deals", "Deals is marked current in the bar");
     await b.goto(base + "/");
     assert.ok(await b.ev(`!document.querySelector("main .box") && document.querySelectorAll(".d-prod").length >= 8 && document.querySelectorAll(".d-sz").length >= 5`), "the home page draws its sections, not the error box (a missing import broke it on 22 Oct 2026)");
-    assert.ok(await b.ev(`document.querySelectorAll("#bank-offers .bk-row").length === 3 && !!document.querySelector("#bank-offers .bk-calc")`), "the home page's offers: a row for each bank offer and the No Cost EMI calculator");
-    { const save = () => b.ev(`[...document.querySelectorAll("#bank-offers .bk-save")].map(x => x.textContent).join("|")`), first = await save();
+    assert.ok(await b.ev(`document.querySelectorAll("#bank-offers .bk-row").length === 3 && !document.querySelector("#bank-offers .bk-calc")`), "the home page's offers: a row for each bank offer, and no EMI calculator (it is on the Offers page)");
+    await b.goto(base + "/offers.html"); await sleep(300);
+    { const save = () => b.ev(`[...document.querySelectorAll(".bk-panel .bk-save")].map(x => x.textContent).join("|")`), first = await save();
       assert.match(first, /Min\. order/, "on the cheapest TV the offers above its price say their minimum order");
-      await b.ev(`(() => { const sel = document.querySelector("#bank-offers .bk-pick select"); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(sel, sel.options[sel.options.length - 1].value); sel.dispatchEvent(new Event("change", { bubbles: true })); })()`); await sleep(150);
+      await b.ev(`(() => { const sel = document.querySelector(".bk-panel .bk-pick select"); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value").set.call(sel, sel.options[sel.options.length - 1].value); sel.dispatchEvent(new Event("change", { bubbles: true })); })()`); await sleep(150);
       const last = await save(); assert.equal((last.match(/You save/g) || []).length, 3, "on the dearest TV every bank offer applies: " + last); assert.match(last, /₹2,000/, "HDFC's 10% stops at its ₹2,000 cap"); }
-    { const v = () => b.ev(`document.querySelector("#bank-offers .bk-emi-v").textContent`), nine = await v(); await b.ev(`document.querySelectorAll("#bank-offers .bk-seg button")[0].click()`); await sleep(100); assert.notEqual(await v(), nine, "the 3, 6, 9 month buttons change the instalment"); }
+    { const v = () => b.ev(`document.querySelector(".bk-panel .bk-emi-v").textContent`), nine = await v(); await b.ev(`document.querySelectorAll(".bk-panel .bk-seg button")[0].click()`); await sleep(100); assert.notEqual(await v(), nine, "the 3, 6, 9 month buttons change the instalment"); }
+    await b.goto(base + "/");
     assert.equal(await b.ev(`document.querySelectorAll(".sizerow").length`), 0, "no shop-by-size rows on the home page (client decision 2026-10-09; sizes live on the category pages)");
     assert.ok(await b.ev(`document.querySelectorAll(".d-faq > details").length >= 5`), "the questions people ask before buying, on the home page");
     await b.goto(base + "/product.html?id=1");

@@ -3430,3 +3430,9 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 /* Technodome palette, 5 Dec 2026: white text on the blue buttons and badges that were gold with dark text */
 .d-btn.gold, .d-btn.gold:hover, .d-badge.gold { color:#fff }
 .d-cl.del b { color:#1F4FA8 } /* the delivery date is information, in blue; red stays for actions and prices */
+
+/* the home page's bank offers without the EMI calculator (7 Dec): one column; on a wide screen the three offers sit side by side */
+.bk-panel.one { grid-template-columns:minmax(0,1fr) }
+@media (min-width:901px) { .bk-panel.one .bk-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:28px } .bk-panel.one .bk-eye, .bk-panel.one .bk-fine { grid-column:1 / -1 }
+  .bk-panel.one .bk-row { grid-template-columns:64px minmax(0,1fr); align-items:start; margin:0; padding:14px 0 } .bk-panel.one .bk-row + .bk-row { border-top:0 }
+  .bk-panel.one .bk-mini { width:64px; height:42px } .bk-panel.one .bk-save { grid-column:2; flex-direction:row; align-items:baseline; gap:6px } .bk-panel.one .bk-save b { font-size:15px } }
