@@ -76,6 +76,26 @@ function DCard({ p, tag, tagTone, money, compare }) {
 const Head = ({ h, sub, link, href, children }) => <div className="d-hd"><div style={{ display: "flex", alignItems: "center", gap: 18, flexWrap: "wrap" }}><div><h2 className="d-h">{h}</h2>{sub && <p className="d-sub">{sub}</p>}</div>{children}</div>{link && <a className="d-link" href={href}>{link}</a>}</div>;
 
 const phone = typeof matchMedia === "function" && matchMedia("(max-width:760px)").matches;
+const RZ_IMG = { "HD Ready": "hd", "Full HD": "fhd", "4K Ultra HD": "4k", "Mini-LED PRO": "mini" }, RZ_M = { "HD Ready": 1.05, "Full HD": 2.07, "4K Ultra HD": 8.29, "Mini-LED PRO": 8.29 };
+function Resolution({ cards, money }) {
+  const [i, setI] = useState(Math.min(2, cards.length - 1)), c = cards[i]; if (!c) return null;
+  return <div className="rz">
+    <div className="rz-l">
+      <span className="rz-kick">The right resolution for you</span>
+      <h2 className="rz-h">See the difference before you buy.</h2>
+      <div className="rz-tabs" role="tablist" aria-label="Resolution">{cards.map((x, k) => <button type="button" role="tab" aria-selected={k === i} className={k === i ? "on" : undefined} onClick={() => setI(k)} key={x.label}><b>{x.short}</b><small>{x.label}</small></button>)}</div>
+      <div className="rz-stat"><b>{c.mp}</b><span>pixels<small>{c.px}{c.label === "Mini-LED PRO" ? " · Mini-LED backlight" : ""}</small></span></div>
+      <div className="rz-bars" aria-hidden="true">{cards.filter(x => x.label !== "Mini-LED PRO").map(x => <div className={x.label === c.label || (c.label === "Mini-LED PRO" && x.label === "4K Ultra HD") ? "on" : undefined} key={x.label}><span>{x.short}</span><i><s style={{ width: Math.round(RZ_M[x.label] / 8.29 * 100) + "%" }} /></i><em>{x.mp}</em></div>)}</div>
+      <p className="rz-best">{c.best}</p>
+      <div className="rz-sizes"><small>Comes in</small>{c.sizes.map(n => <a href={listUrl({ cat: "Televisions", size: n, ...(c.label === "Mini-LED PRO" ? { type: "Mini-LED PRO" } : { res: c.label }) })} key={n}>{n}"</a>)}</div>
+      <div className="rz-cta"><a className="rz-go" href={c.href}>Shop {c.label} TVs <span aria-hidden="true">→</span></a><span>{c.n} TV{c.n === 1 ? "" : "s"} from <b>{money(c.c.price)}</b></span></div>
+    </div>
+    <div className="rz-r">
+      <div className="rz-tv"><div className="rz-screen">{cards.map((x, k) => <img src={"/img/home/res-" + RZ_IMG[x.label] + ".webp"} className={k === i ? "on" : undefined} alt={k === i ? "The same picture at " + x.label + " resolution" : ""} loading="lazy" width="1280" height="720" key={x.label} />)}<b className={"rz-badge" + (c.label === "Mini-LED PRO" ? " red" : "")}>{c.short}</b></div><span className="rz-stand" aria-hidden="true" /></div>
+      <small className="rz-note">Illustration: one picture shown at each resolution.</small>
+    </div>
+  </div>;
+}
 export function Home() {
   const { P, money } = useStore();
   const tvs = P.filter(p => p.cat === "Televisions");
@@ -110,7 +130,7 @@ export function Home() {
     ["Full HD", "FHD", "1920 × 1080", "2 million", 2, 8, "Small rooms and everyday TV", { res: "Full HD" }, p => resOf(p) === "Full HD"],
     ["4K Ultra HD", "4K", "3840 × 2160", "8.3 million", 4, 4, "Living rooms: four times the detail of Full HD", { res: "4K Ultra HD" }, p => resOf(p) === "4K Ultra HD"],
     ["Mini-LED PRO", "4K+", "3840 × 2160", "8.3 million", 4, 0, "The brightest picture: Mini-LED backlight, Dolby Vision", { type: "Mini-LED PRO" }, p => /Mini-LED/.test(p.name)]]
-    .map(([label, short, px, mp, lvl, cell, best, q, is]) => { const list = tvs.filter(is); return list.length && { label, short, px, mp, lvl, cell, best, more: inchList(list), c: cheapest(list), href: listUrl({ cat: "Televisions", ...q }) }; }).filter(Boolean);
+    .map(([label, short, px, mp, lvl, cell, best, q, is]) => { const list = tvs.filter(is); return list.length && { label, short, px, mp, lvl, cell, best, sizes: [...new Set(list.map(inchOf))].sort((a, b) => a - b), n: list.length, c: cheapest(list), href: listUrl({ cat: "Televisions", ...q }) }; }).filter(Boolean);
   const big = [...picks([18]), ...[65, 75, 85].map(n => tvs.filter(p => inchOf(p) === n && p.id !== 18).sort((a, b) => a.price - b.price)[0]).filter(Boolean)]; // one row (owner, 7 Dec)
   const cmpPicks = picks([26, 29, 19]);
   const mini = by(19) || by(18);
@@ -192,18 +212,7 @@ export function Home() {
       </a>)}</div>
     </section>
 
-    <section className="d-wrap d-sec" id="resolution">
-      <Head h="The right resolution for you" sub="More pixels, more detail: the bigger the screen or the closer you sit, the more you need." link="Buying guide" href="/buying-guide" />
-      {/* each card shows how sharp it is: a pixel grid over the screen that gets finer from HD to 4K, the pixel count, a detail meter */}
-      <div className="rsl-row d-g4 d-rail d-rail-sz">{resCards.map(({ label, short, px, mp, lvl, cell, best, more, c, href }) => <a className={"rsl" + (cell ? "" : " glow")} href={href} key={label}>
-        <span className="rsl-pic"><img src={pic(c.img, 480)} srcSet={picSet(c.img)} sizes="(max-width:760px) 44vw, 300px" alt="" loading="lazy" width="1500" height="1500" /><i className="rsl-grid" style={{ "--g": cell + "px" }} aria-hidden="true" /><b className="rsl-tag">{short}</b></span>
-        <span className="rsl-name">{label}</span>
-        <span className="rsl-px">{px} · {mp} pixels</span>
-        <span className="rsl-meter" role="img" aria-label={"Detail " + lvl + " of 4"}><small>Detail</small>{[1, 2, 3, 4].map(i => <i className={i <= lvl ? "on" : undefined} key={i} />)}</span>
-        <span className="rsl-best">{best}</span>
-        <span className="rsl-f"><span>{more}</span><b>From {money(c.price)}</b></span>
-      </a>)}</div>
-    </section>
+    <section className="d-wrap d-sec" id="resolution"><Resolution cards={resCards} money={money} /></section>
 
     <section className="d-wrap d-sec" id="big-screens">
       <Head h={"Big screens: 65\" to 85\""} sub="Cinema at home. Free delivery and cash on delivery on every TV." link="View all" href={listUrl({ cat: "Televisions", size: "65+" })} />
