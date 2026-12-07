@@ -10,10 +10,10 @@ module.exports = {
     { id: 7, slot: "campaign:festive-tv-days", order: 1, preset: "promo", kicker: "Festive TV Days", title: "Four 4K TVs. No Cost EMI on all.", text: "Picked for the festive week: 43 to 65 inch, Google TV or WebOS, with the bank offers on top.", cta: "See the picks", href: "#products", cta2: "All offers", href2: "/offers", img: "", imgMobile: "", focus: "center", align: "left", badge: "Sample campaign", tone: "dark", productId: 13, brand: "", until: "", live: true },
   ],
   campaigns: [
-    { id: 1, slug: "festive-tv-days", title: "Festive TV Days", lead: "Four 4K televisions picked for the festive week, from 43 to 65 inch, every one with No Cost EMI.", theme: "dark", productIds: [3, 11, 26, 17],
+    { id: 1, slug: "festive-tv-days", title: "Festive TV Days", lead: "Four 4K televisions picked for the festive week, from 43 to 65 inch, every one with No Cost EMI.", theme: "dark", productIds: [3, 29, 26, 17], // 29 (55 inch Xplore) replaced the 50 inch webOS, which Elista's size chart leaves out (7 Dec 2026)
       features: [
         { title: "4K Ultra HD on every pick", text: "3840 x 2160 on all four, so films, sport and games stay sharp from 43 inch to 65 inch.", img: "img/hero0.jpg" },
-        { title: "Google TV or WebOS", text: "Three run Google TV with a voice remote; the Elista 50 inch runs WebOS. Apps are built in on all four, with no set-top box.", img: "img/kv-tv.jpg" },
+        { title: "Google TV or WebOS", text: "Three run webOS with ThinQ AI voice; the 55 inch Xplore runs Google TV. Apps are built in on all four, with no set-top box.", img: "img/kv-tv.jpg" },
         { title: "No Cost EMI on all four", text: "Split the price over 3, 6 or 9 months with no extra interest on the bank cards listed on the offers page.", img: "img/p3.jpg" },
       ],
       offers: true,

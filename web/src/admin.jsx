@@ -177,7 +177,7 @@ function Products({ d, money, go }) {
     </div>
     {list.length ? <div className="ad-table"><table><thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody>
       {list.map(p => <tr key={p.id} tabIndex="0" onClick={() => go("products/" + p.id)} onKeyDown={e => e.key === "Enter" && go("products/" + p.id)} data-edit={p.id}>
-        <td data-l="Product"><div><span className="ad-prod"><img src={pic(p.img, 480)} alt="" loading="lazy" /><span><b>{p.brand} {p.name}</b>{p.emi && <em>No Cost EMI</em>}</span></span></div></td>
+        <td data-l="Product"><div><span className="ad-prod"><img src={pic(p.img, 480)} alt="" loading="lazy" /><span><b>{p.brand} {p.name}</b>{p.hidden && <em className="off">Hidden from the store</em>}{p.emi && <em>No Cost EMI</em>}</span></span></div></td>
         <td data-l="Category"><div>{p.cat}</div></td>
         <td data-l="Price"><div><b>{money(p.price)}</b>{p.mrp > p.price && <small><s>{money(p.mrp)}</s> {off(p)}% off</small>}</div></td>
         <td data-l="Stock"><div><StockPill n={p.stock} /></div></td>
@@ -188,7 +188,7 @@ function Products({ d, money, go }) {
 
 function ProductEditor({ d, id, money, go, reload, toast, CATS, BRANDS }) {
   const src = id === "new" ? null : d.products.find(p => String(p.id) === id);
-  const init = () => src ? { id: src.id, brand: src.brand, cat: src.cat, name: src.name, desc: src.desc || "", price: src.price, mrp: src.mrp, stock: src.stock, emi: !!src.emi, os: src.os || "", img: src.img || "", images: [...(src.images || [])], aplus: [...(src.aplus || [])], specs: (src.specs || []).length ? src.specs.map(x => [...x]) : [["", ""]], story: (src.story || []).map(b => ({ ...b })), spin: (src.spin || []).join("\n") } : { ...NEW_P, specs: [["", ""]] };
+  const init = () => src ? { id: src.id, brand: src.brand, cat: src.cat, name: src.name, desc: src.desc || "", price: src.price, mrp: src.mrp, stock: src.stock, emi: !!src.emi, hidden: !!src.hidden, os: src.os || "", img: src.img || "", images: [...(src.images || [])], aplus: [...(src.aplus || [])], specs: (src.specs || []).length ? src.specs.map(x => [...x]) : [["", ""]], story: (src.story || []).map(b => ({ ...b })), spin: (src.spin || []).join("\n") } : { ...NEW_P, specs: [["", ""]] };
   const [pf, setPf] = useState(init), [base] = useState(() => JSON.stringify(init()));
   const [busy, setBusy] = useState(false), [up, setUp] = useState(""), [err, setErr] = useState(""), [sure, ask] = useSure();
   if (id !== "new" && !src) return <Empty title="Product not found" text="It may have been deleted."><a className="ad-btn ghost" href="#products">Back to products</a></Empty>;
@@ -243,6 +243,7 @@ function ProductEditor({ d, id, money, go, reload, toast, CATS, BRANDS }) {
           <div className="ad-row2"><label className="ad-f">Selling price<span className="ad-rs"><b>₹</b><input className="ad-in" name="price" type="number" required min="1" step="1" inputMode="numeric" value={pf.price} onChange={e => set("price", e.target.value)} /></span></label>
             <label className="ad-f">MRP<span className="ad-rs"><b>₹</b><input className="ad-in" name="mrp" type="number" required min="1" step="1" inputMode="numeric" value={pf.mrp} onChange={e => set("mrp", e.target.value)} /></span></label></div>
           <p className="ad-prev">{!price ? "Enter the price customers pay." : pct ? <><b>{pct}% off</b> · the customer saves {money(mrp - price)}</> : "Sold at MRP (no discount shown)"}</p>
+          <label className="ad-tog"><input type="checkbox" checked={!pf.hidden} onChange={e => set("hidden", !e.target.checked)} /><span><b>Show on the store</b><small>{pf.hidden ? "Hidden: not listed, linked or sold. Orders already placed are not affected." : "Listed, searchable and on sale."}</small></span></label>
           <label className="ad-tog"><input type="checkbox" checked={pf.emi} onChange={e => set("emi", e.target.checked)} /><span><b>No Cost EMI</b><small>{pf.emi && price ? "Shows “from " + money(emiPlans(price)[2][1]) + "/month over 9 months”" : "Shows the No Cost EMI tag and monthly price"}</small></span></label></div>
         <div className="ad-card"><h2>Stock</h2>
           <div className="ad-step"><button type="button" aria-label="One less" onClick={() => set("stock", Math.max(0, (+pf.stock || 0) - 1))}>−</button><input className="ad-in" name="stock" type="number" required min="0" step="1" inputMode="numeric" value={pf.stock} onChange={e => set("stock", e.target.value)} aria-label="Units in stock" /><button type="button" aria-label="One more" onClick={() => set("stock", (+pf.stock || 0) + 1)}>+</button></div>

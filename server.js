@@ -14,7 +14,11 @@ const ipOf = req => (process.env.VERCEL && String(req.headers["x-real-ip"] || re
 // Client decision of 2026-10-12: the store sells televisions only for now. Products in these categories stay in the data (the admin
 // still sees and edits them) but are not served, listed, linked or sold. Empty the list to bring them back.
 const HIDDEN_CATS = ["Washing Machines", "Air Conditioners"];
-const visible = p => !HIDDEN_CATS.includes(p.cat), live = () => db.products.filter(visible);
+// One product can be taken off the store too (admin: "Show on the store"). The two 50 inch models are not on Elista's size chart, so they
+// start hidden (owner, 7 Dec 2026); a choice made in the admin (p.hidden true or false) always wins over this list.
+const CHART_HIDDEN = [11, 28];
+const hiddenP = p => typeof p.hidden === "boolean" ? p.hidden : CHART_HIDDEN.includes(p.id);
+const visible = p => !HIDDEN_CATS.includes(p.cat) && !hiddenP(p), live = () => db.products.filter(visible);
 // The store locator page is hidden too (the business is B2C only). Remove "stores" here and set SHOW_STORES in web/src/data.js to bring it back.
 const HIDDEN_PAGES = ["stores"];
 // what is on sale, in words, for the home page title and description
@@ -255,6 +259,7 @@ function productFrom(b) {
     img: str(b.img, "Image", 300, /^(img\/[\w.-]+(?:\/[\w.-]+)?|files\/[a-f0-9]{16}\.jpg|https:\/\/[^\s"'<>]+)$/),
     desc: typeof b.desc === "string" && b.desc.trim() ? str(b.desc, "Description", 2000) : "",
     emi: !!b.emi, // shows the "No Cost EMI" tag
+    hidden: !!b.hidden, // off the store: not listed, linked or sold; the admin still sees it
     os: typeof b.os === "string" && b.os.trim() ? str(b.os, "Operating system", 40) : "", // Google TV, WebOS, Android TV: Shop by OS and the comparison chart
     // A+ content blocks on the product page: [{ title, text, img }], up to 8
     story: Array.isArray(b.story) ? b.story.slice(0, 8).map(x => ({ title: str(x && x.title, "A+ title", 80), text: str(x && x.text, "A+ text", 600), img: x && typeof x.img === "string" && x.img.trim() ? str(x.img, "A+ photo", 300, /^(img\/[\w.-]+(?:\/[\w.-]+)?|files\/[a-f0-9]{16}\.jpg|https:\/\/[^\s"'<>]+)$/) : "" })) : [],
@@ -402,8 +407,16 @@ function inWords(amount) { // the Indian way: crore, lakh, thousand
 const routes = [];
 const on = (method, pattern, fn, need) => routes.push({ method, re: new RegExp("^/api/" + pattern + "$"), fn, need });
 
-const publicProduct = p => ({ ...p, reviews: (p.reviews || []).map(({ userId, ...r }) => r), questions: (p.questions || []).map(({ userId, answers, ...q }) => ({ ...q, answers: (answers || []).map(({ userId: u, ...a }) => a) })) });
-on("GET", "products", ({ req, user }) => ({ products: (user && user.admin && /[?&]all=1\b/.test(req.url) ? db.products : live()).map(publicProduct) })); // the admin asks for all=1 to see hidden categories
+// "Lowest price in 30 days" (owner, 7 Dec 2026), the rule the big stores use: the price came down within the last 30 days and is now the
+// lowest it has been at any moment of those 30 days. p.prices records every change of price; a price that never changed never claims it.
+const DAY = 86400000;
+const low30 = p => {
+  const h = p.prices || [], start = Date.now() - 30 * DAY; if (h.length < 2) return false;
+  const before = h.filter(x => Date.parse(x.at) <= start), during = h.filter(x => Date.parse(x.at) > start), seen = [...before.slice(-1), ...during].map(x => x.price);
+  return during.length > 0 && seen.some(v => v > p.price) && seen.every(v => v >= p.price);
+};
+const publicProduct = ({ prices, ...p }) => ({ ...p, low30: low30({ ...p, prices }), reviews: (p.reviews || []).map(({ userId, ...r }) => r), questions: (p.questions || []).map(({ userId, answers, ...q }) => ({ ...q, answers: (answers || []).map(({ userId: u, ...a }) => a) })) });
+on("GET", "products", ({ req, user }) => ({ products: (user && user.admin && /[?&]all=1\b/.test(req.url) ? db.products.map(p => ({ ...p, hidden: hiddenP(p) })) : live()).map(publicProduct) })); // the admin asks for all=1 to see hidden categories
 // one review per customer per product; a new review replaces the old one
 on("POST", "products/(\\d+)/reviews", ({ params, body, user }) => {
   const p = db.products.find(p => p.id === +params[0]);
@@ -922,13 +935,17 @@ on("POST", "admin/upload", async ({ body }) => {
 on("POST", "admin/products", async ({ body }) => {
   // an id is never reused, even after a delete: old orders still point at it
   const p = { id: Math.max(0, ...db.products.map(p => p.id), ...db.orders.flatMap(o => o.items.map(i => i.id))) + 1, ...productFrom(body), reviews: [], updated: new Date().toISOString() };
+  p.prices = [{ price: p.price, at: p.updated }];
   db.products.push(p); write("products"); await setStock(p);
   return { product: p };
 }, "admin");
 on("PUT", "admin/products/(\\d+)", async ({ params, body }) => {
   const p = db.products.find(p => p.id === +params[0]);
   if (!p) throw new HttpError(404, "Product not found.");
-  Object.assign(p, productFrom(body), { updated: new Date().toISOString() }); write("products"); await setStock(p);
+  const was = p.price, now = new Date().toISOString();
+  Object.assign(p, productFrom(body), { updated: now });
+  if (p.price !== was) p.prices = [...(p.prices || [{ price: was, at: new Date(0).toISOString() }]), { price: p.price, at: now }].filter((x, i, a) => i >= a.length - 2 || Date.parse(a[i + 1].at) > Date.now() - 120 * DAY); // ~4 months kept
+  write("products"); await setStock(p);
   return { product: p };
 }, "admin");
 on("POST", "admin/reset-customers", async ({ user }) => { // before launch: the test accounts and orders go, the catalogue, banners and the admin stay

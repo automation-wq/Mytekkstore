@@ -64,6 +64,7 @@ function DCard({ p, tag, tagTone, money, compare }) {
     <ul className="d-pts">{(p.features || []).slice(0, 3).map(f => <li key={f}>{f.replace(/ · /g, " & ")}</li>)}</ul>
     <div className="d-pricerow"><span className="d-price">{money(p.price)}</span>{p.mrp > p.price && <span className="d-mrp">{money(p.mrp)}</span>}</div>
     {p.price >= 15000 && <span className="d-save">{p.mrp > p.price ? "Save " + money(p.mrp - p.price) + " · " : ""}10% off with HDFC Bank</span>}
+    {p.low30 && <span className="d-cl low"><b>Lowest price</b>{" "}in 30 days</span>}
     {/* one fact per line, the way the large stores' cards read: EMI (only on models that have it), the delivery date, then COD and warranty */}
     {p.emi && <span className="d-cl"><b>No Cost EMI</b> from {money(emi9(p))}/month</span>}
     <span className="d-cl del"><b>Free delivery</b> by {etaText().split(" to ").pop()}</span>

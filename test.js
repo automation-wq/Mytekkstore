@@ -12,7 +12,7 @@ server.listen(0, "127.0.0.1", async () => {
   const addr = { name: "Test User", phone: "9999999999", address: "1 Test Street", pin: "110001" };
   try {
     let r = await call("/api/products");
-    assert.equal(r.data.products.length, 24, "televisions only: the brochure's models, the Xplore sizes and the two Cloud TV QLED sets from the owner's image set");
+    assert.equal(r.data.products.length, 22, "televisions only: the brochure's models, the Xplore sizes and the two Cloud TV QLED sets, less the two 50 inch models Elista's size chart leaves out");
     assert.ok(r.data.products.every(p => p.cat === "Televisions" && (p.os || !p.specs.some(([k]) => /smart/i.test(k)))), "every smart TV carries its operating system (a sheet without a Smart TV row is a non-smart set)");
     assert.equal(r.data.products[0].emi, true); // sample products carry the No Cost EMI tag
 
@@ -191,8 +191,23 @@ server.listen(0, "127.0.0.1", async () => {
     assert.equal((await call("/api/admin/orders/" + orderId, "PATCH", { status: "Cancelled" }, admin)).status, 200);
     r = await call("/api/products");
     assert.equal(r.data.products.find(p => p.id === 26).stock, 10); // cancel returned the stock
+    // the catalogue follows Elista's size chart: the two 50 inch models start hidden, the admin sees them and can switch one back on
+    { const shown = async () => (await call("/api/products")).data.products.map(p => p.id), all = (await call("/api/products?all=1", "GET", null, admin)).data.products;
+      assert.ok(!(await shown()).includes(11) && !(await shown()).includes(28), "the 50 inch models are off the store");
+      assert.equal(all.find(p => p.id === 28).hidden, true, "the admin sees them, marked hidden");
+      assert.equal((await call("/api/orders", "POST", { ...addr, pay: "cod", items: [{ id: 28, qty: 1 }] }, buyer)).status, 400, "a hidden TV cannot be ordered");
+      assert.equal((await call("/api/admin/products/28", "PUT", { ...all.find(p => p.id === 28), hidden: false }, admin)).status, 200);
+      assert.ok((await shown()).includes(28), "switched back on in the admin, it is on the store again");
+      assert.equal((await call("/api/admin/products/28", "PUT", { ...all.find(p => p.id === 28), hidden: true }, admin)).status, 200); }
+    // "Lowest price in 30 days": never on a price that has not changed; on after a drop; off again when the price goes back up
+    { const get = async () => (await call("/api/products")).data.products.find(p => p.id === 17), p17 = await get();
+      assert.equal(p17.low30, false, "an unchanged price makes no lowest-price claim"); assert.equal(p17.prices, undefined, "the price history stays on the server");
+      assert.equal((await call("/api/admin/products/17", "PUT", { ...p17, price: p17.price - 5000 }, admin)).status, 200);
+      assert.equal((await get()).low30, true, "after a price drop it is the lowest price in 30 days");
+      assert.equal((await call("/api/admin/products/17", "PUT", { ...p17 }, admin)).status, 200);
+      assert.equal((await get()).low30, false, "back up to the old price, the claim goes"); }
     // reopening a cancelled order takes the stock again, and is refused once someone else has bought it
-    const p4 = (await call("/api/products")).data.products.find(p => p.id === 15);
+    const p4 =(await call("/api/products")).data.products.find(p => p.id === 15);
     assert.equal((await call("/api/admin/products/15", "PUT", { ...p4, stock: 3 }, admin)).status, 200); // only 3 left of this TV
     const small = (await call("/api/orders", "POST", { ...addr, items: [{ id: 15, qty: 3 }] }, buyer)).data.id; // all 3 in stock
     assert.equal((await call("/api/admin/orders/" + small, "PATCH", { status: "Cancelled" }, admin)).status, 200);

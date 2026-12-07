@@ -3452,3 +3452,10 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 .sharerow .shbtn.copy { color:#111; background:#F1F2F5; border-color:#E0E2E8 } .sharerow .shbtn.copy:hover { background:#E7E9EE }
 @media (min-width:761px) { .poff-row { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible } } /* wide screens: the offers two by two, none cut off; phones swipe */
 .ks-stat b.long { font-size:16.5px; letter-spacing:-.01em } /* "Mini-LED", "HD Ready": the whole word fits the tile */
+
+.ad-prod em.off { background:#FCECEE; color:#A61622 } /* admin: a product taken off the store */
+
+/* "Lowest price in 30 days", 7 Dec: shown only when the price came down within 30 days and is the lowest of those 30 days (server.js low30) */
+.d-cl.low b, .cfacts .clow b, .plow b { color:#BE1421; font-weight:800 } .cfacts .clow { font-size:12.5px; color:#3F4551 }
+.plow { display:inline-block; margin:6px 0 2px; padding:4px 10px; border-radius:999px; background:#FCECEE; font-size:13px; color:#3F4551 }
+.d-prod .d-cl.del b, .hp .d-cl.del b { color:#1F4FA8 } /* delivery dates in blue (information); the earlier rule lost to a more specific one */

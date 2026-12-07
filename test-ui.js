@@ -259,7 +259,7 @@ async function run() {
     await b.goto(base + "/campaigns/festive-tv-days"); await sleep(600);
     const camp = await b.ev(`({ h1: document.querySelector("main h1").textContent, preset: document.querySelector(".banner").dataset.preset, cards: document.querySelectorAll("#products .card").length, cols: document.querySelectorAll(".cmp .ctable thead th").length - 1, theme: document.querySelector(".campaign").className })`);
     assert.ok(/Four\s4K\sTVs/.test(camp.h1), "the campaign hero headline: " + camp.h1); assert.equal(camp.preset, "promo"); assert.equal(camp.cards, 4, "the four picks"); assert.equal(camp.cols, 4, "the picks compared"); assert.ok(camp.theme.includes("theme-dark"));
-    await b.goto(base + "/compare?ids=26,11");
+    await b.goto(base + "/compare?ids=26,29"); // 11, the 50 inch webOS, is off the store since 7 Dec
     assert.equal(await b.ev(`document.querySelectorAll(".cmp .ctable thead th").length - 1`), 2, "the compare page shows the two models");
     await b.goto(base + "/televisions/elista-109-cm-43-inch-4k-ultra-hd-smart-tv"); await sleep(400);
     assert.equal(await b.ev(`!!document.querySelector("main .banner.phero")`), false, "no banner above the product: the page opens on the gallery and the buy box (27 Oct), the owner's A+ strip 1 is the product's banner; the admin can still add one");
