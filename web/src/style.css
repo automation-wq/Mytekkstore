@@ -3570,3 +3570,11 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 /* hero slide 2 on wide screens: the owner's banner with its own words, so the page's words and the dark fade stay off it */
 @media (min-width:761px) { .d-slide[data-k="big"] .d-stext { visibility:hidden } .d-slide[data-k="big"] .d-sphoto::after { display:none } .d-slide[data-k="big"] .d-sphoto picture img { object-position:50% 50% } }
 @media (min-width:761px) { .d-slide[data-k="big"] .d-sphoto picture img { object-position:22% 50% } } /* the banner's own words keep a margin from the left edge */
+/* 8 Dec: the banners are never cropped. On wide screens the hero takes its banners' own shape (2160 x 728), so the whole TV shows at any
+   width (only below about 1250 px does it stay 420 px tall for the words); the festive picture keeps its own shape (1172 x 724) */
+@media (min-width:761px) { .d-hero .d-slide.on { min-height:420px; aspect-ratio:2160 / 728 } .d-slide[data-k="big"] .d-sphoto picture img { object-position:50% 50% } }
+.d-festimg { min-height:0 !important; aspect-ratio:1172 / 724 } .d-festimg img { object-fit:cover; object-position:50% 50% }
+@media (min-width:761px) { .d-fest { align-items:stretch } .d-festimg { align-self:center } }
+@media (max-width:760px) { .hp .d-festimg { aspect-ratio:1172 / 724 } }
+@media (min-width:761px) { .d-hero .d-slide.on { width:100%; max-width:100% } .d-hero { overflow:hidden } }
+@media (min-width:761px) { .d-wrap.d-sec { padding-left:max(0px, min(32px, calc(32px - (100vw - 1335px) / 2))); padding-right:max(0px, min(32px, calc(32px - (100vw - 1335px) / 2))) } } /* .d-sec's padding shorthand had zeroed the side margin: sections touched the edge on laptops */
