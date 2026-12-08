@@ -100,7 +100,8 @@
    "img/elista/T20_g4.webp",
    "img/elista/T20_g5.webp",
    "img/elista/T20_g6.webp"
-  ]
+  ],
+  "img": "img/elista/T20_main.webp"
  },
  "21": {
   "from": "img/elista/Coolita-OS-HD-Smart-TV-32in_1.webp",
@@ -110,7 +111,8 @@
    "img/elista/T21_g3.webp",
    "img/elista/T21_g4.webp",
    "img/elista/T21_g5.webp"
-  ]
+  ],
+  "img": "img/elista/T21_main.webp"
  },
  "22": {
   "from": "img/elista/Cloud-TV-Android14-FHD-43in_1.webp",
@@ -120,7 +122,8 @@
    "img/elista/T22_g3.webp",
    "img/elista/T22_g4.webp",
    "img/elista/T22_g5.webp"
-  ]
+  ],
+  "img": "img/elista/T22_main.webp"
  },
  "23": {
   "from": "img/elista/Cloud-TV-Android14-HD-32in_1.webp",
@@ -130,7 +133,8 @@
    "img/elista/T23_g3.webp",
    "img/elista/T23_g4.webp",
    "img/elista/T23_g5.webp"
-  ]
+  ],
+  "img": "img/elista/T23_main.webp"
  },
  "24": {
   "from": "img/elista/Non-Smart-HD-TV-32in_1.webp",
@@ -207,5 +211,13 @@
    "img/elista/T32_g3.webp",
    "img/elista/T32_g4.webp"
   ]
+ },
+ "33": {
+  "from": "img/elista/Cloud-TV-QLED-32in_1.webp",
+  "img": "img/elista/T33_main.webp"
+ },
+ "34": {
+  "from": "img/elista/Cloud-TV-QLED-43in_1.webp",
+  "img": "img/elista/T34_main.webp"
  }
 }

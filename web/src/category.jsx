@@ -26,7 +26,8 @@ const RES_NOTE = { "4K Ultra HD": "Four times the detail of Full HD", "Full HD":
 export function Discover({ list, sizes, sizeOf, f, set, url, money }) {
   const [tab, setTab] = useState(f.os ? "os" : f.res || f.type ? "res" : "size");
   const all = list; list = list.filter(p => (!f.min || p.price >= f.min) && (!f.max || p.price <= f.max)); // owner's sheet, 7 Dec: under ₹30,000 shows only the sizes under ₹30,000
-  const card = (ps, key, label, note, on, patch) => { const c = [...ps].sort((a, b) => a.price - b.price)[0]; return c && { key, label, note, img: c.img, from: c.price, on, patch }; };
+  const seen = new Set(); // a tile shows the cheapest TV whose picture no earlier tile shows, so the pictures differ
+  const card = (ps, key, label, note, on, patch) => { const byPrice = [...ps].sort((a, b) => a.price - b.price), shared = p => all.filter(x => x.img === p.img).length > 1, c = byPrice.find(p => !seen.has(p.img) && !shared(p)) || byPrice.find(p => !seen.has(p.img)) || byPrice[0]; if (c) seen.add(c.img); return c && { key, label, note, img: c.img, from: byPrice[0].price, on, patch }; };
   const tabs = [
     ["size", "Shop by Size", [...sizes].sort((a, b) => a.n - b.n).map(s => card(list.filter(p => (sizeOf(p) || {}).label === s.label), s.label, s.label.replace(/ TVs$/, "").replace(/ inch$/, '"'), SIZE_NOTE[s.n] || "", f.size === s.label, { size: f.size === s.label ? "" : s.label }))],
     ["budget", "Shop by Budget", BANDS.map(([a, b, l]) => { const on = f.min === a && f.max === b, ps = all.filter(p => (!a || p.price >= a) && (!b || p.price <= b)); return card(ps, "band:" + l, l, ps.length + " model" + (ps.length === 1 ? "" : "s"), on, on ? { min: 0, max: 0 } : { min: a, max: b }); })],
