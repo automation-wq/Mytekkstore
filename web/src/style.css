@@ -3578,3 +3578,6 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 @media (max-width:760px) { .hp .d-festimg { aspect-ratio:1172 / 724 } }
 @media (min-width:761px) { .d-hero .d-slide.on { width:100%; max-width:100% } .d-hero { overflow:hidden } }
 @media (min-width:761px) { .d-wrap.d-sec { padding-left:max(0px, min(32px, calc(32px - (100vw - 1335px) / 2))); padding-right:max(0px, min(32px, calc(32px - (100vw - 1335px) / 2))) } } /* .d-sec's padding shorthand had zeroed the side margin: sections touched the edge on laptops */
+/* hero slide 2: the owner's banner as designed only where the hero has its exact shape (1250 px and wider); narrower, the cleared picture with the live words */
+@media (min-width:761px) and (max-width:1249px) { .d-slide[data-k="big"] .d-stext { visibility:visible } .d-slide[data-k="big"] .d-sphoto::after { display:block } }
+@media (min-width:761px) and (max-width:1249px) { .d-slide[data-k="big"] .d-sphoto picture img { object-position:100% 50% } }
