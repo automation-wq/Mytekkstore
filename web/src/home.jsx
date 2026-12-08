@@ -11,7 +11,7 @@ const src = (name, w) => "/" + HOME + name + (w ? "-" + w : "") + ".webp";
 // the four hero slides: live words over four different living-room cards of the owner's set (the owner's banner pack repeated one photo and named a festival; 27 Oct). Every figure comes from the catalogue.
 export const heroSlides = ({ smart, big, mini, qled, minEmi, money }) => [
   { key: "home", img: "living-room", fx: "70%", tab: "Big-screen home", eyebrow: "MyTekkStore · Elista", h: "Bring the big-screen experience home.", p: "Factory-direct prices on every size, 24 to 85 inch. Free delivery, cash on delivery and No Cost EMI.", chips: [smart ? "Smart TVs from " + money(smart) : "", "24 to 85 inch", minEmi ? "No Cost EMI from " + money(minEmi) + "/month" : ""], cta: "Shop TVs", href: "/televisions", cta2: "Best Deals", href2: "/offers" },
-  { key: "big", img: "watching", fx: "86%", tab: "65 to 85 inch", eyebrow: "Cinema at home", h: "Go big. 65 to 85 inch.", p: "Cinema-size screens for your living room, 165 to 215 cm, with Google TV or webOS Hub built in.", chips: [big ? "Big screens from " + money(big) : "", "Free delivery", "Cash on delivery"], cta: "Shop 65\" and above", href: "/televisions?size=65" },
+  { key: "big", img: "go-big", fx: "74%", tab: "65 to 85 inch", eyebrow: "Cinema at home", h: "Go big. 65 to 85 inch.", p: "Cinema-size screens for your living room, 165 to 215 cm, with Google TV or webOS Hub built in.", chips: [big ? "Big screens from " + money(big) : "", "Free delivery", "Cash on delivery"], cta: "Shop 65\" and above", href: "/televisions?size=65" },
   { key: "qled", img: "studio", fx: "70%", tab: "QLED colour", eyebrow: "QLED Smart TVs", h: "Colour that pops. Prices that don't.", p: "QLED picture quality from 32 inch upwards, with all your apps built in.", chips: [qled ? "QLED from " + money(qled) : "", "32\" and 43\"", "Android TV"], cta: "Shop QLED TVs", href: "/televisions?type=QLED" },
   { key: "mini", img: "streaming", fx: "76%", tab: "Mini-LED PRO", eyebrow: "New · Mini-LED PRO", h: "Brighter. Deeper. Smoother.", p: "Mini-LED backlight with QLED colour, over 500 nits, Dolby Vision, HDR10, HLG and Dolby Atmos. Google TV 5.0 built in.", chips: [mini ? "Mini-LED PRO from " + money(mini) : "", "55\" and 65\"", "1+1 year warranty*"], cta: "Explore Mini-LED PRO", href: "/televisions?type=Mini-LED+PRO" },
 ];
@@ -218,7 +218,7 @@ export function Home() {
 
     {mini && <section className="d-wrap d-sec">
       <div className="d-feature">
-        <div className="d-fimg"><img src={src("Hero3_Mini_LED_PRO", 1280)} srcSet={`${src("Hero3_Mini_LED_PRO", 1280)} 1280w, ${src("Hero3_Mini_LED_PRO")} 1920w`} sizes="100vw" alt="Elista Mini-LED PRO in a living room" loading="lazy" width="1920" height="600" /></div>
+        <div className="d-fimg"><img src="/img/home/flagship-mini.webp" srcSet="/img/home/flagship-mini-640.webp 640w, /img/home/flagship-mini.webp 930w" sizes="(max-width:900px) 100vw, 55vw" alt="Elista Mini-LED PRO" loading="lazy" width="930" height="745" /></div>
         <div className="d-ftext">
           <span className="d-kick">Flagship · Mini-LED PRO</span>
           <h3 className="d-h" style={{ fontSize: 36, lineHeight: 1.08 }}>Brighter. Deeper. Smoother. Our most premium picture.</h3>
@@ -320,6 +320,6 @@ export function FestiveBanner({ tvs, maxOff, minEmi, money, href = "/offers", ct
   const lead = `Festive prices on QLED, 4K and Google TVs. Bank offers${minEmi ? ", No Cost EMI from " + money(minEmi) + "/month" : ""}, free delivery and cash on delivery on every TV.`;
   return <a className="d-fest" href={href} aria-label="Festive deals">
     <div className="d-festtext"><span className="d-kick gold">Festive deals</span><h2 className="d-h">Celebrate on a bigger screen.</h2><p>{lead}</p><div className="d-btns start"><span className="d-btn gold">{cta}</span><span className="d-btn ghost white">View all offers</span></div></div>
-    <div className="d-festimg"><img src="/img/elista/webOS-Smart-TV-65in_2-960.webp" srcSet="/img/elista/webOS-Smart-TV-65in_2-960.webp 960w, /img/elista/webOS-Smart-TV-65in_2.webp 1500w" sizes="(max-width:760px) 100vw, 55vw" alt="" loading="lazy" width="1500" height="1500" /><span className="d-festmark">mytekkstore</span></div>
+    <div className="d-festimg"><img src="/img/home/festive-tv-960.webp" srcSet="/img/home/festive-tv-960.webp 960w, /img/home/festive-tv.webp 1172w" sizes="(max-width:760px) 100vw, 55vw" alt="" loading="lazy" width="1172" height="724" /></div>
   </a>;
 }

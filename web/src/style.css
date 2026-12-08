@@ -3556,3 +3556,13 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 /* the white photos are re-centred at one scale (8 Dec): shown as they are, no zoom */
 .d-type.white .d-tv img, .bud-img img, .bud:hover .bud-img img, .rc-img img { transform:none } .d-guide img { aspect-ratio:16 / 9; height:auto }
 .d-guide > div { padding-top:16px }
+
+/* 8 Dec: the owner's banners shown as made, sharp: no zoom or offset on the hero slide 2, festive and Mini-LED pictures; the guide pictures no longer spill over their titles */
+.d-slide[data-k="big"] .d-sphoto img { transform:none !important }
+.d-festimg img { transform:none; object-fit:cover; object-position:50% 50% } .d-festimg { background:#0E0F12 }
+.d-fimg img { transform:none; object-fit:cover; object-position:50% 50% }
+@media (max-width:760px) { .hp .d-fimg img { transform:none; object-position:50% 50% } }
+.d-guide img { transform:none }
+
+.rv-only { margin:8px 0 0; font-size:13px; line-height:1.5; color:#5F6775 }
+.orate { margin:24px 0; padding:20px; border:1px solid #E7E9EE; border-radius:16px; background:#fff } .orate h2 { margin:0 0 4px; font-size:20px } .orate p { margin:0 0 14px; color:#5F6775 } .orate-row { display:flex; flex-wrap:wrap; gap:10px } .orate-row .acc-btn { text-decoration:none }

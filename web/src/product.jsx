@@ -35,7 +35,7 @@ export function Product() {
   const p = byId(qs.get("id"));
   const hero = p ? banners.find(b => b.slot === "product:" + p.id) : null; // the product's own animated banner, when the admin made one
   const [tab, setTab] = useState("t-desc");
-  const [writing, setWriting] = useState(false), [stars, setStars] = useState(5), [hoverStar, setHoverStar] = useState(0); // the review form (above the early return)
+  const [writing, setWriting] = useState(() => /[?&]review=1/.test(location.search)), [stars, setStars] = useState(5), [hoverStar, setHoverStar] = useState(0); // the review form (above the early return)
   const [img, setImg] = useState(p ? p.img : "");
   const [spinView, setSpinView] = useState(() => !!(p && p.spin && p.spin.length >= 8)); // the 360° viewer shows first when a product has frames
   const [pinMsg, setPinMsg] = useState("");
@@ -219,7 +219,7 @@ export function Product() {
               <div className="rv-bars">{[5, 4, 3, 2, 1].map(k => { const c = list.filter(r => r.rating === k).length, pct = Math.round(c / n * 100); return <div key={k}><span>{k} star</span><i><b style={{ width: pct + "%" }}></b></i><small>{pct}%</small></div>; })}</div></>
               : <p className="rv-none">No ratings yet</p>}
             <div className="rv-cta"><b>Review this TV</b><p>Tell other buyers about the picture, the sound and the smart features.</p>
-              {me ? <button type="button" className="rv-btn" onClick={() => setWriting(w => !w)} aria-expanded={writing}>{mine ? "Edit your review" : "Write a review"}</button> : <a className="rv-btn" href={"/account?next=" + encodeURIComponent(productUrl(p) + "#t-rev")}>Sign in to write a review</a>}</div></aside>
+              {me && ((me.reviewable || []).includes(p.id) || me.admin) ? <button type="button" className="rv-btn" onClick={() => setWriting(w => !w)} aria-expanded={writing}>{mine ? "Edit your review" : "Write a review"}</button> : me ? <p className="rv-only">Reviews come from customers who bought this TV. Once your order is delivered, you can rate it here or from your order page.</p> : <a className="rv-btn" href={"/account?next=" + encodeURIComponent(productUrl(p) + "#t-rev")}>Sign in to write a review</a>}</div></aside>
           <div className="rv-list">
             {writing && me && <Form className="rv-form" id="rform" onSubmit={review} after={busy => <div className="rv-acts"><button className="rv-btn solid" disabled={busy}>{busy ? "Posting…" : "Post review"}</button><button type="button" className="rv-btn" onClick={() => setWriting(false)}>Cancel</button></div>}>
               <h3>{mine ? "Edit your review" : "Write a review"}</h3>

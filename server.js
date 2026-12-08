@@ -236,7 +236,8 @@ function startSession(req, res, user) {
   res.setHeader("Set-Cookie", `sid=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${WEEK / 1000}${secure}`);
 }
 const fails = new Map(); // "ip email" -> { n, until } : slows down password guessing
-const publicUser = u => u && { hasPassword: !!u.hash, name: u.name, email: u.email, phone: u.phone, phoneVerified: !!u.phoneVerified, address: u.address, pin: u.pin, admin: u.admin, addresses: u.addresses || [], coupons: u.coupons || [], smsOffers: u.smsOffers !== false, emailOffers: u.emailOffers !== false, since: u.since || "" };
+const deliveredTo = u => [...new Set(db.orders.filter(o => o.userId === u.id && o.status === "Delivered").flatMap(o => o.items.map(i => i.id)))]; // the TVs this customer may review
+const publicUser = u => u && { reviewable: deliveredTo(u), hasPassword: !!u.hash, name: u.name, email: u.email, phone: u.phone, phoneVerified: !!u.phoneVerified, address: u.address, pin: u.pin, admin: u.admin, addresses: u.addresses || [], coupons: u.coupons || [], smsOffers: u.smsOffers !== false, emailOffers: u.emailOffers !== false, since: u.since || "" };
 // the welcome coupon of the owner's sign-up design: ₹500 on the first order of ₹15,000 or more, 30 days, once
 const welcomeCoupon = () => ({ code: "MYTEKK500", value: 500, minOrder: 15000, expires: new Date(Date.now() + 30 * 86400000).toISOString(), used: false, issued: new Date().toISOString() });
 // a coupon the customer typed at checkout: its discount, or a plain reason it does not apply
@@ -441,8 +442,9 @@ on("GET", "products", ({ req, user }) => ({ products: (user && user.admin && /[?
 on("POST", "products/(\\d+)/reviews", ({ params, body, user }) => {
   const p = db.products.find(p => p.id === +params[0]);
   if (!p) throw new HttpError(404, "Product not found.");
-  const r = { name: user.name, userId: user.id, rating: int(body.rating, "Rating", 1, 5), title: opt(body.title, "Headline", 80), text: str(body.text, "Review", 500), at: new Date().toISOString(),
+  const r ={ name: user.name, userId: user.id, rating: int(body.rating, "Rating", 1, 5), title: opt(body.title, "Headline", 80), text: str(body.text, "Review", 500), at: new Date().toISOString(),
     verified: db.orders.some(o => o.userId === user.id && o.status === "Delivered" && o.items.some(i => i.id === p.id)) }; // "Verified purchase": this customer's order of this TV was delivered
+  if (!user.admin && !r.verified) throw new HttpError(403, "Reviews come from customers who bought this TV: you can write one once your order has been delivered.");
   p.reviews = (p.reviews || []).filter(x => x.userId !== user.id);
   p.reviews.push(r);
   write("products");

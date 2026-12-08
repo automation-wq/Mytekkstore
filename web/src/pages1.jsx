@@ -208,6 +208,8 @@ export function Order() {
       <div className="why steps3">{[["Confirmed", "We check the stock and confirm your order, usually within a day."], ["Shipped", "Your order leaves with the delivery partner. Large items travel with care."], ["Delivered", /cash/i.test(o.pay) ? "Pay the delivery partner when it arrives, then check the product. " + POLICY.returnDays + " days to tell us if anything is wrong." : "Check the product when it arrives. " + POLICY.returnDays + " days to tell us if anything is wrong."]]
         .map(([t, s], i) => <div className={i + 1 <= step ? "done" : undefined} key={t}><span className="pnum">{String(i + 1).padStart(2, "0")}</span><b>{t}</b><p>{s}</p></div>)}</div></section>}
     <OrderActions o={o} setO={setO} />
+    {o.status === "Delivered" && <section className="orate"><h2>How is your TV?</h2><p>Your rating helps other buyers choose. It shows on the TV's page with a ✓ Verified purchase badge.</p>
+      <div className="orate-row">{o.items.map(i => <a className="acc-btn" href={"/product.html?id=" + i.id + "&review=1#t-rev"} key={i.id}>Rate {i.brand} {i.name.replace(/^\d+ cm \((\d+) inch\) /, '$1" ')}</a>)}</div></section>}
     <Invoice o={o} />
     <section><h2>Need a hand?</h2><div className="ways ways3">
       <a className="way" href="/account"><i className="kico"><Icon k="box" /></i><b>Track this order</b><span>Open your account at any time to see where it is.</span></a>

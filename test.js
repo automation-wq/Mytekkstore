@@ -161,6 +161,10 @@ server.listen(0, "127.0.0.1", async () => {
     // reviews: sign-in needed, one per customer, user ids never exposed
     assert.equal((await call("/api/products/1/reviews", "POST", { rating: 5, text: "Great" })).status, 401);
     assert.equal((await call("/api/products/1/reviews", "POST", { rating: 9, text: "Great" }, user)).status, 400);
+    assert.equal((await call("/api/products/1/reviews", "POST", { rating: 4, text: "Good" }, user)).status, 403, "only a customer whose order of this TV was delivered can review it");
+    { const o = (await call("/api/orders", "POST", { ...addr, pay: "cod", items: [{ id: 1, qty: 1 }] }, user)).data; assert.ok(o.id, "an order of TV 1");
+      for (const st of ["Confirmed", "Shipped", "Delivered"]) assert.equal((await call("/api/admin/orders/" + o.id, "PATCH", { status: st }, admin)).status, 200);
+      assert.ok((await call("/api/me", "GET", null, user)).data.user.reviewable.includes(1), "once delivered, the TV is reviewable"); }
     assert.equal((await call("/api/products/1/reviews", "POST", { rating: 4, text: "Good" }, user)).status, 200);
     r = await call("/api/products/1/reviews", "POST", { rating: 5, text: "Great after a week" }, user);
     const mine = r.data.product.reviews.filter(x => x.name === "Asha");
