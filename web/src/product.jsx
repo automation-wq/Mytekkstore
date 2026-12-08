@@ -6,7 +6,7 @@ import { useStore } from "./store.jsx";
 import { api, qs, load, save, track, whenShown } from "./api.js";
 import { Photo, Stars, Buy, Heart, Row, Box, Form, Ico, Icon, Qa, BankStrip } from "./components.jsx";
 import { Banner } from "./banner.jsx";
-import { brandLogo, DEFAULT_FEATURES, BANK_OFFERS, bankSaving, WARRANTY_QA, SPEC_GROUPS, osUrl, autoStory, aplusExtras, callouts, cutout, galleryOf, GALLERY_LABELS, life, specIcon, catSizes, catUrl, brandUrl, off, avg, starRow, etaText, emiPlans, productUrl, pic, picSet } from "./data.js";
+import { STORE_REVIEWS, brandLogo, DEFAULT_FEATURES, BANK_OFFERS, bankSaving, WARRANTY_QA, SPEC_GROUPS, osUrl, autoStory, aplusExtras, callouts, cutout, galleryOf, GALLERY_LABELS, life, specIcon, catSizes, catUrl, brandUrl, off, avg, starRow, etaText, emiPlans, productUrl, pic, picSet } from "./data.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -221,6 +221,12 @@ export function Product() {
             <div className="rv-cta"><b>Review this TV</b><p>Tell other buyers about the picture, the sound and the smart features.</p>
               {me && ((me.reviewable || []).includes(p.id) || me.admin) ? <button type="button" className="rv-btn" onClick={() => setWriting(w => !w)} aria-expanded={writing}>{mine ? "Edit your review" : "Write a review"}</button> : me ? <p className="rv-only">Reviews come from customers who bought this TV. Once your order is delivered, you can rate it here or from your order page.</p> : <a className="rv-btn" href={"/account?next=" + encodeURIComponent(productUrl(p) + "#t-rev")}>Sign in to write a review</a>}</div></aside>
           <div className="rv-list">
+            {STORE_REVIEWS[p.id] && (sr => <article className="rv-store" aria-label="Review by the Mytekkstore team">
+              <div className="rv-store-h"><span className="rv-store-badge">Mytekkstore review</span><small>Written by the Mytekkstore team, not a customer. Not counted in the rating.</small></div>
+              <h3>{sr.title}</h3>
+              <div className="rv-store-cols"><div><b>What we like</b><ul>{sr.good.map(x => <li key={x}>{x}</li>)}</ul></div><div><b>Good to know</b><ul>{sr.note.map(x => <li key={x}>{x}</li>)}</ul></div></div>
+              <p className="rv-store-v"><b>Our verdict:</b> {sr.verdict}</p>
+            </article>)(STORE_REVIEWS[p.id])}
             {writing && me && <Form className="rv-form" id="rform" onSubmit={review} after={busy => <div className="rv-acts"><button className="rv-btn solid" disabled={busy}>{busy ? "Posting…" : "Post review"}</button><button type="button" className="rv-btn" onClick={() => setWriting(false)}>Cancel</button></div>}>
               <h3>{mine ? "Edit your review" : "Write a review"}</h3>
               <div className="rv-pick" role="radiogroup" aria-label="Your rating" onMouseLeave={() => setHoverStar(0)}>{[1, 2, 3, 4, 5].map(k => <button type="button" role="radio" aria-checked={stars === k} aria-label={k + " star" + (k > 1 ? "s" : "") + ", " + words[k]} className={k <= shown ? "on" : ""} onMouseEnter={() => setHoverStar(k)} onClick={() => setStars(k)} key={k}>★</button>)}<span>{words[shown]}</span></div>

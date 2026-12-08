@@ -25,6 +25,13 @@ export const SHOW_STORES = false;
 export const COMING_SOON = []; // client MOM: TV only for now, no "coming soon" chips. Re-add ["Washing Machines", "Air Conditioners"] to show them again.
 // Warranty and returns, asked the way customers ask; shown on every product page, the home page and the Returns page.
 // DRAFT: the claim steps describe how the store handles a claim today (contact page, order number, the brand's service centre); the client confirms the wording.
+// the Mytekkstore team's own reviews, by product id: labelled as the store's, kept apart from customer reviews and out of the rating
+export const STORE_REVIEWS = {
+  30: { title: "A big 65 inch QLED screen with Google TV, at a sensible price",
+    good: ["4K Ultra HD QLED panel (3840 × 2160) on a 165 cm, bezel-less screen", "Google TV with Chromecast built-in and Hey Google voice control", "48 W in-built soundbar, so most rooms need no extra speaker", "3 HDMI ports and dual-band Wi-Fi (2.4 and 5 GHz)", "1 + 1 year warranty when you register it"],
+    note: ["1.5 GB RAM and 8 GB storage: fine for streaming apps, less room for installing many large apps", "Also sold in a version without the soundbar: check the one you order"],
+    verdict: "For a living room that wants a big, sharp 4K picture and every streaming app in one place, this is the 65 inch we would point most families to." },
+};
 export const WARRANTY_QA = [
   ["How do I claim the warranty?", "Every TV carries the brand's own warranty. Keep the invoice from your order page. To claim, write to us from the Contact page with your order number and a short description of the problem, and we connect you with the brand's authorised service centre, which repairs or replaces the TV under the warranty terms. We stay on the claim until it is closed.", ["/contact", "Contact us"]],
   ["What is the return and replacement policy?", `Tell us within ${POLICY.returnDays} days of delivery if the TV is damaged, faulty or not what you ordered. We arrange the pickup free of charge and replace it with the same model when it is in stock, or refund you in full, usually within ${POLICY.refundDays} working days. The TV must be unused and complete, with its accessories and packaging.`, ["/returns", "Returns and refunds"]],
