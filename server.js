@@ -178,7 +178,7 @@ const IMAGE_SETS = { ...require("./image-sets.json"), 25: { from: "img/elista/No
 // the A+ strips are swapped on their own terms, the same way: only while the product still shows the old first strip
 // the main photo changes while the product still shows its original one; the gallery while it still starts with the original gallery
 const applyImageSets = () => { let n = 0; const seed = seedProducts(); for (const p of db.products) { const s = IMAGE_SETS[p.id]; if (!s) continue;
-  const orig = ((seed.find(x => x.id === p.id) || {}).images || [])[0], oldMain = p.img === s.from;
+  const orig = ((seed.find(x => x.id === p.id) || {}).images || [])[0], oldMain = [].concat(s.from).includes(p.img); // from: the original photo, or an earlier replacement of ours
   if (s.img && oldMain) { p.img = s.img; p.updated = new Date().toISOString(); n++; }
   if (s.images && (oldMain || (p.images || [])[0] === orig) && (p.images || [])[0] !== s.images[0]) { p.images = [...s.images]; p.updated = new Date().toISOString(); n++; }
   if (s.aplus && (p.aplus || [])[0] === s.aplusFrom) { p.aplus = [...s.aplus]; p.updated = new Date().toISOString(); n++; } } return n; };

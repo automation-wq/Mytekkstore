@@ -92,7 +92,10 @@
   ]
  },
  "20": {
-  "from": "img/elista/Coolita-OS-FHD-Smart-TV-43in_1.webp",
+  "from": [
+   "img/elista/Coolita-OS-FHD-Smart-TV-43in_1.webp",
+   "img/elista/T20_main.webp"
+  ],
   "images": [
    "img/elista/T20_g1.webp",
    "img/elista/T20_g2.webp",
@@ -101,7 +104,7 @@
    "img/elista/T20_g5.webp",
    "img/elista/T20_g6.webp"
   ],
-  "img": "img/elista/T20_main.webp"
+  "img": "img/elista/Coolita-43-Palace_main.webp"
  },
  "21": {
   "from": "img/elista/Coolita-OS-HD-Smart-TV-32in_1.webp",
@@ -115,7 +118,10 @@
   "img": "img/elista/T21_main.webp"
  },
  "22": {
-  "from": "img/elista/Cloud-TV-Android14-FHD-43in_1.webp",
+  "from": [
+   "img/elista/Cloud-TV-Android14-FHD-43in_1.webp",
+   "img/elista/T22_main.webp"
+  ],
   "images": [
    "img/elista/T22_g1.webp",
    "img/elista/T22_g2.webp",
@@ -123,10 +129,13 @@
    "img/elista/T22_g4.webp",
    "img/elista/T22_g5.webp"
   ],
-  "img": "img/elista/T22_main.webp"
+  "img": "img/elista/Android-Flamingos_main.webp"
  },
  "23": {
-  "from": "img/elista/Cloud-TV-Android14-HD-32in_1.webp",
+  "from": [
+   "img/elista/Cloud-TV-Android14-HD-32in_1.webp",
+   "img/elista/T23_main.webp"
+  ],
   "images": [
    "img/elista/T23_g1.webp",
    "img/elista/T23_g2.webp",
@@ -134,7 +143,7 @@
    "img/elista/T23_g4.webp",
    "img/elista/T23_g5.webp"
   ],
-  "img": "img/elista/T23_main.webp"
+  "img": "img/elista/Android-Flamingos_main.webp"
  },
  "24": {
   "from": "img/elista/Non-Smart-HD-TV-32in_1.webp",

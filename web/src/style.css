@@ -3566,3 +3566,7 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 
 .rv-only { margin:8px 0 0; font-size:13px; line-height:1.5; color:#5F6775 }
 .orate { margin:24px 0; padding:20px; border:1px solid #E7E9EE; border-radius:16px; background:#fff } .orate h2 { margin:0 0 4px; font-size:20px } .orate p { margin:0 0 14px; color:#5F6775 } .orate-row { display:flex; flex-wrap:wrap; gap:10px } .orate-row .acc-btn { text-decoration:none }
+
+/* hero slide 2 on wide screens: the owner's banner with its own words, so the page's words and the dark fade stay off it */
+@media (min-width:761px) { .d-slide[data-k="big"] .d-stext { visibility:hidden } .d-slide[data-k="big"] .d-sphoto::after { display:none } .d-slide[data-k="big"] .d-sphoto picture img { object-position:50% 50% } }
+@media (min-width:761px) { .d-slide[data-k="big"] .d-sphoto picture img { object-position:22% 50% } } /* the banner's own words keep a margin from the left edge */

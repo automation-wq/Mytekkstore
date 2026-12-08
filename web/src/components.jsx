@@ -140,14 +140,16 @@ function navItems(P, CATS, BRANDS, catImg) {
   const byId = id => P.find(p => p.id === +id);
   const curCat = page === "category" ? qs.get("cat") : page === "product" ? (byId(qs.get("id")) || {}).cat : "";
   const top = list => [...list].sort((a, b) => off(b) - off(a)).slice(0, 4);
+  // a menu tile shows a picture no earlier tile shows, where the range has one (otherwise the first)
+  const pick = (list, seen) => { const p = list.find(x => !seen.has(x.img)) || list[0]; seen.add(p.img); return p.img; };
   const items = CATS.map(cat => {
     const inCat = P.filter(p => p.cat === cat), { S, sizeOf, all } = catSizes(P, cat), oss = osList(inCat), short = S ? S.short : cat;
     return {
       label: cat, href: catUrl(cat), cur: curCat === cat, head: "Shop " + cat, prodHead: "Popular " + cat, prods: top(inCat),
-      tiles: [["All " + cat, catUrl(cat), catImg(cat)],
-        ...all.map(s => [s.label, listUrl({ cat, size: s.label }), inCat.find(p => (sizeOf(p) || {}).label === s.label).img]),
-        ...BRANDS.filter(b => inCat.some(p => p.brand === b)).map(b => [b + " " + short, listUrl({ cat, brand: b }), inCat.find(p => p.brand === b).img]),
-        ...oss.map(os => [os, listUrl({ cat, os }), inCat.find(p => p.os === os).img])],
+      tiles: (seen => [["All " + cat, catUrl(cat), catImg(cat)],
+        ...all.map(s => [s.label, listUrl({ cat, size: s.label }), pick(inCat.filter(p => (sizeOf(p) || {}).label === s.label), seen)]),
+        ...BRANDS.filter(b => inCat.some(p => p.brand === b)).map(b => [b + " " + short, listUrl({ cat, brand: b }), pick(inCat.filter(p => p.brand === b), seen)]),
+        ...oss.map(os => [os, listUrl({ cat, os }), pick(inCat.filter(p => p.os === os), seen)])])(new Set()),
       links: [...(oss.length > 1 ? [["Compare operating systems", catUrl(cat) + "#os"]] : []), ...(TOP_FEATURES[cat] ? [["Top features", catUrl(cat) + "#features"]] : []),
         ["Deals on " + short, listUrl({ cat, sort: "off" })], ["How to choose a TV", "/buying-guide"], ["Delivery", "/shipping"], ["Returns and refunds", "/returns"], ...(SHOW_STORES ? [["Store locator", "/stores"]] : [])],
       promo: oss.length > 1 ? [oss.join(" or ") + "?", "See what each one gives you, side by side.", catUrl(cat) + "#os"] : null,
