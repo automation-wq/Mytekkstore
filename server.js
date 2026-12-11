@@ -152,6 +152,7 @@ const db = {
   users: read("users", []),
   orders: read("orders", []),
   otps: read("otps", []), // sign-in codes: salted hashes only, 5 minutes each
+  shop: read("shop", {}), // store switches the admin sets: ordersOff (browse-only, the site shows "orders open soon")
   business: read("business", {}), // the store's registered details for the GST invoice and the legal pages (Admin, Settings)
   counters: read("counters", {}), // invoice numbers per financial year, without a database (with one: the counters table)
 };
@@ -752,6 +753,7 @@ async function razorpayWebhook(req, res) {
 }
 // start a gateway payment: a pending order (no stock taken yet) and the gateway's order id for the checkout
 on("POST", "pay/order", async ({ body, user }) => {
+  if (ordersClosed()) throw new HttpError(409, SOON);
   if (!user.phoneVerified) throw new HttpError(403, "Please verify your mobile number before placing an order.");
   if (PAY_PROVIDER === "demo") return { provider: "demo" }; // the client keeps the demo flow until keys exist
   const dest = destinationOf(body);
@@ -798,7 +800,7 @@ async function askModel(system, history, message) {
   throw new HttpError(503, "The assistant is not available right now.");
 }
 
-on("GET", "config", async ({ req }) => ({ country: String(req.headers["x-vercel-ip-country"] || "").toUpperCase().slice(0, 2), /* the hosting's own geolocation header; empty on a local machine */ google: GOOGLE, sms: otpSmsReady, mail: mailReady, demoCodes: OTP_DEMO, recaptcha: RECAPTCHA.site, geo: !!MAPS_KEY, clarity: !!CLARITY, chat: !!(GEMINI_KEY || CHAT_KEY), orderSms: orderSmsReady, db: !!DB_URL, business: (({ alertsEmail, ...b }) => b)(db.business || {}), pay: PAY_PROVIDER, payDemo: PAY_PROVIDER === "demo" && isLocal(req) /* the test payment window, on the developer's machine only */, payKey: RZP.id, fx: await fxNow(), destinations: Object.fromEntries(Object.entries(DESTINATIONS).map(([k, d]) => [k, { name: d.name, display: d.display, ship: d.ship, methods: d.methods }])) }));
+on("GET", "config", async ({ req }) => ({ country: String(req.headers["x-vercel-ip-country"] || "").toUpperCase().slice(0, 2), /* the hosting's own geolocation header; empty on a local machine */ google: GOOGLE, sms: otpSmsReady, mail: mailReady, demoCodes: OTP_DEMO, recaptcha: RECAPTCHA.site, geo: !!MAPS_KEY, clarity: !!CLARITY, chat: !!(GEMINI_KEY || CHAT_KEY), orderSms: orderSmsReady, db: !!DB_URL, business: (({ alertsEmail, ...b }) => b)(db.business || {}), pay: PAY_PROVIDER, ordersOff: ordersClosed(), payDemo: PAY_PROVIDER === "demo" && isLocal(req) /* the test payment window, on the developer's machine only */, payKey: RZP.id, fx: await fxNow(), destinations: Object.fromEntries(Object.entries(DESTINATIONS).map(([k, d]) => [k, { name: d.name, display: d.display, ship: d.ship, methods: d.methods }])) }));
 // Contact form (page.html?p=contact): the message is recorded in the admin outbox ("Customer messages"), so the store sees it
 // even before an email provider is connected. ponytail: no rate limit beyond the body size; add one if the form gets abused.
 on("POST", "contact", ({ body }) => {
@@ -856,7 +858,10 @@ on("POST", "geo/reverse", async ({ body, req }) => {
 // the checkout asks before the order whether a coupon applies to the cart (the same rule the order route enforces)
 on("POST", "coupons/validate", ({ body, user }) => { const lines = buildLines(body.items), subtotal = lines.reduce((t, l) => t + l.p.price * l.qty, 0), cp = couponFor(user, body.code, subtotal); return { ok: true, discount: cp.discount, code: cp.code }; }, "user");
 
-on("POST", "orders", async ({ body, user, req }) => { // sign-in required, with a verified mobile number (delivery and cash on delivery need it; the owner's spec)
+const ordersClosed = () => !!(db.shop && db.shop.ordersOff);
+const SOON = "We are opening for orders very soon. Your cart and wishlist are saved; please check back shortly.";
+on("POST", "orders", async ({ body, user, req }) => {
+  if (ordersClosed()) throw new HttpError(409, SOON); // sign-in required, with a verified mobile number (delivery and cash on delivery need it; the owner's spec)
   if (!user.phoneVerified) throw new HttpError(403, "Please verify your mobile number before placing an order.");
   const name = str(body.name, "Name", 80), phone = str(body.phone, "Phone", 15, /^[0-9+ ]{7,15}$/);
   const address = str(body.address, "Address", 400), pin = str(body.pin, "Pincode", 10, /^[0-9A-Za-z ]{4,10}$/);
@@ -1049,7 +1054,7 @@ on("POST", "chat", async ({ body, req }) => {
   const cur = page.id && live().find(p => p.id === +page.id);
   const catalogue = live().map(p => ({ id: p.id, brand: p.brand, name: p.name, price: p.price, mrp: p.mrp, inStock: p.stock > 0, noCostEmi: !!p.emi, os: p.os || "", specs: Object.fromEntries(p.specs || []), url: productPath(p) }));
   const system = `You are the shopping assistant of Mytekkstore, an Indian online store selling ${catWords()}. Answer in plain English in at most 80 words. Use ONLY the facts below. If the facts do not cover the question, say so and point to the right page. Never invent prices, stock, offers, warranty terms or specifications. Prices are in rupees and include taxes.
-FACTS: Delivery is free across India, usually 3 to 5 days, cash on delivery available. Payment: cash on delivery or online at checkout. Warranty: the brand's own warranty on every product; details at /returns. Offers and bank offers: /offers. No Cost EMI over 3, 6 or 9 months on products with noCostEmi true (per month = price / months). Pages: /televisions (all TVs), /compare?ids=1,2 (compare two to four products by id), /offers, /shipping, /returns, /contact, /account (orders).
+FACTS: Delivery is free across India, usually 3 to 5 days, cash on delivery available. Payment: cash on delivery or online at checkout. Warranty: the brand's own warranty on every product; details at /returns. Offers and bank offers: /offers. No Cost EMI over 6 or 9 months on products with noCostEmi true (per month = price / months). Pages: /televisions (all TVs), /compare?ids=1,2 (compare two to four products by id), /offers, /shipping, /returns, /contact, /account (orders).
 CATALOGUE: ${JSON.stringify(catalogue)}
 ${cur ? "The customer is looking at product id " + cur.id + "." : "The customer is on the " + (page.page || "home") + " page."}
 Reply as JSON only: {"reply": "...", "links": [{"label": "...", "href": "/..."}]} with at most 3 links whose href is one of the pages or product urls above.`;
@@ -1077,6 +1082,7 @@ function businessFrom(b) {
     grievanceName: opt(b.grievanceName, "Grievance officer's name", 80), grievanceDesignation: opt(b.grievanceDesignation, "Grievance officer's designation", 80), grievanceEmail: mail(b.grievanceEmail, "The grievance officer's email"), grievancePhone: phone(b.grievancePhone, "The grievance officer's phone"),
     prefix, hsn, alertsEmail: mail(b.alertsEmail, "The new-order alert email"), updated: new Date().toISOString() };
 }
+on("PUT", "admin/shop", ({ body }) => { db.shop = { ...(db.shop || {}), ordersOff: !!body.ordersOff }; write("shop"); return { shop: db.shop }; }, "admin");
 on("GET", "admin/business", () => ({ business: db.business || {}, ready: bizReady(db.business), states: Object.values(GST_STATES) }), "admin");
 on("PUT", "admin/business", ({ body }) => { db.business = businessFrom(body); write("business"); return { business: db.business, ready: bizReady(db.business) }; }, "admin");
 
@@ -1305,7 +1311,7 @@ function staticHome() {
   const topDeal = tvs.length ? [...tvs].sort((a, b) => (b.mrp - b.price) / b.mrp - (a.mrp - a.price) / a.mrp)[0] : null;
   const cut = p => /^img\/(?!u-)[\w-]+\.jpg$/.test(p.img || "") ? "/" + p.img.replace(/\.jpg$/, "-cut.webp") : "/" + p.img; // the render's transparent cut-out (web/src/data.js cutout)
   const festive = !hero || !topDeal || maxOff <= 0 ? "" : `<section class="festive bleed" aria-label="Festive Offers"><a class="festin" href="/offers"><span class="fsparkle" aria-hidden="true"></span><span class="flights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="ftext"><span class="flock"><i></i>Festive Offers<i></i></span><span class="fcamp">Make your Diwali smarter &amp; brighter</span><b><small>Up to</small><strong>${maxOff}% off</strong><span>on Smart TVs</span></b><span class="fbenefits"><span>Free delivery across India</span><span>Cash on delivery</span>${minEmi ? "<span>No Cost EMI from " + rs(minEmi) + "/month</span>" : ""}</span><span class="btn">Shop festive offers \u2192</span></span><span class="fstage" aria-hidden="true"><span class="fglow"></span><img class="froom" src="/img/elista/webOS-Smart-TV-65in_2-960.webp" alt="" loading="lazy" width="860" height="430"></span><span class="fbanks"><span class="bankboxes"><i style="--bc:#004c8f"><u></u><b>HDFC</b>10% instant discount</i><i style="--bc:#b02a30"><u></u><b>ICICI</b>5% cashback</i><i style="--bc:#22409a"><u></u><b>SBI</b>No Cost EMI</i><i style="--bc:#97144d"><u></u><b>Axis</b>₹1,000 off</i></span><small>*T&amp;C apply \u00b7 Savings are MRP against our price</small></span></a></section>`;
-  const deal = !hero || !tvs.length ? "" : `<section class="bankad bleed" aria-label="Bank offers"><div class="bahead"><span class="bskick">Bank offers</span><h2>Save up to ₹2,000 extra with your bank card</h2><p>Instant discounts, cashback and No Cost EMI on leading bank cards, on top of the festive prices. <a class="alink" href="/offers">All offers \u2192</a></p></div><div class="bacards"><a class="bacard" href="/offers" style="--bc:#004c8f"><span class="bachip" aria-hidden="true"></span><span class="babank">HDFC Bank</span><b>10% instant discount</b><span class="banote">On HDFC Bank credit cards for orders above ₹10,000. Up to ₹2,000.</span><small>*T&amp;C apply</small></a><a class="bacard" href="/offers" style="--bc:#b02a30"><span class="bachip" aria-hidden="true"></span><span class="babank">ICICI Bank</span><b>5% cashback</b><span class="banote">On ICICI Bank credit and debit cards. Up to ₹1,500.</span><small>*T&amp;C apply</small></a><a class="bacard" href="/offers" style="--bc:#22409a"><span class="bachip" aria-hidden="true"></span><span class="babank">SBI Card</span><b>No Cost EMI</b><span class="banote">3, 6 and 9 month EMI with no extra interest on SBI credit cards.</span><small>*T&amp;C apply</small></a><a class="bacard" href="/offers" style="--bc:#97144d"><span class="bachip" aria-hidden="true"></span><span class="babank">Axis Bank</span><b>₹1,000 off</b><span class="banote">On Axis Bank cards for orders above ₹25,000.</span><small>*T&amp;C apply</small></a></div></section>`;
+  const deal = !hero || !tvs.length ? "" : `<section class="bankad bleed" aria-label="Bank offers"><div class="bahead"><span class="bskick">Bank offers</span><h2>Save up to ₹2,000 extra with your bank card</h2><p>Instant discounts, cashback and No Cost EMI on leading bank cards, on top of the festive prices. <a class="alink" href="/offers">All offers \u2192</a></p></div><div class="bacards"><a class="bacard" href="/offers" style="--bc:#004c8f"><span class="bachip" aria-hidden="true"></span><span class="babank">HDFC Bank</span><b>10% instant discount</b><span class="banote">On HDFC Bank credit cards for orders above ₹10,000. Up to ₹2,000.</span><small>*T&amp;C apply</small></a><a class="bacard" href="/offers" style="--bc:#b02a30"><span class="bachip" aria-hidden="true"></span><span class="babank">ICICI Bank</span><b>5% cashback</b><span class="banote">On ICICI Bank credit and debit cards. Up to ₹1,500.</span><small>*T&amp;C apply</small></a><a class="bacard" href="/offers" style="--bc:#22409a"><span class="bachip" aria-hidden="true"></span><span class="babank">SBI Card</span><b>No Cost EMI</b><span class="banote">6 and 9 month EMI with no extra interest on SBI credit cards.</span><small>*T&amp;C apply</small></a><a class="bacard" href="/offers" style="--bc:#97144d"><span class="bachip" aria-hidden="true"></span><span class="babank">Axis Bank</span><b>₹1,000 off</b><span class="banote">On Axis Bank cards for orders above ₹25,000.</span><small>*T&amp;C apply</small></a></div></section>`;
   return header + '<main id="main" class="wrap">' + hero + "</main>"; // the first paint is the hero alone; the festive banner and the bank advertisement sit further down the page now
 }
 // The product page's first screen (breadcrumbs, main photo, brand, name, rating, price) written into the HTML the same way as the

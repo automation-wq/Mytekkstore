@@ -50,7 +50,7 @@ const resOf = p => /4K/i.test(p.name) ? "4K Ultra HD" : /Full HD/i.test(p.name) 
 const typeOf = p => /Mini-LED/i.test(p.name) ? "Mini-LED PRO" : /QLED/i.test(p.name) ? "QLED" : "LED";
 const title = p => `${p.brand} ${inchOf(p)}" (${cmOf(p)} cm) ${p.name.replace(/^\d+ cm \(\d+ inch\) /, "")}`; // the system is in the name or the first feature point, never tacked on with a dot
 const twoYear = p => /1 \+ 1|1\+1/.test(((p.specs || []).find(([k]) => /warranty/i.test(k)) || [])[1] || ""); // 1 + 1 year warranty models
-const emi9 = p => emiPlans(p.price)[2][1];
+const emi9 = p => emiPlans(p.price).at(-1)[1];
 
 // one product card, the design's layout: badges, wishlist, the owner's front card cropped to the set, stars, title, three points, price, EMI line, two buttons, compare
 function DCard({ p, tag, tagTone, money, compare }) {
@@ -256,7 +256,7 @@ export function Home() {
       <Head h="Questions people ask before buying" link="Help centre" href="/contact" />
       <div className="d-faq">
         {[["Is the price lower than Amazon or Croma?", "Our prices are factory-direct for Elista, with no seller margin added."], ["How is MyTekkStore different from Croma, Amazon or Flipkart?", "Price: factory-direct, no seller margin added. Delivery: free on every TV, not varying by seller. Cash on delivery: on every TV. No Cost EMI: on every smart TV, not selected items only. Product: genuine, with the brand's warranty. Support: direct from the store, not a call centre. What the big stores have that we do not yet is a shop you can walk into and thousands of reviews, which this store earns one delivered TV at a time."], ["How fast is delivery?", "Free delivery across India, usually within 3 to 5 days. You get tracking by email and from your account."],
-          ["Can I pay cash on delivery?", "Yes. Cash on delivery is available on every TV. You can also pay online by UPI, card or net banking."], ["Which cards get No Cost EMI?", "HDFC, ICICI, SBI, Axis and Kotak credit cards, for 3, 6 or 9 months. The interest is borne by us."],
+          ["Can I pay cash on delivery?", "Yes. Cash on delivery is available on every TV. You can also pay online by UPI, card or net banking."], ["Which cards get No Cost EMI?", "HDFC, ICICI, SBI, Axis and Kotak credit cards, for 6 or 9 months. The interest is borne by us."],
           ["What about warranty and service?", "Every TV carries Elista's 1 or 1+1 year warranty. Register it with the brand after delivery; Elista's service network handles repairs."], ["Is the TV genuine?", "Yes. Every TV is a new, sealed Elista unit with the brand warranty card, sourced directly from the manufacturer."]].map(([q, a]) => <details key={q} open={!phone}><summary><strong>{q}</strong></summary><span className="d-sub">{a}</span></details>)}
       </div>
     </section>
@@ -272,7 +272,7 @@ export function Home() {
 
     <section className="d-pay"><div className="d-wrap">
       <div className="d-payhead"><h2 className="d-h" style={{ fontSize: 24 }}>Pay the way you like</h2><span className="d-secure">{I.lock}Secure checkout · GST invoice on every order</span></div>
-      <div className="d-g6">{[["UPI", "GPay, PhonePe, Paytm, any UPI app"], ["Cards", "Visa, Mastercard, RuPay, Amex"], ["No-cost EMI", "3, 6 or 9 months on HDFC, ICICI, SBI, Axis, Kotak", true], ["Net banking", "All major Indian banks"], ["Cash on delivery", "Pay at your door, on every TV"], ["Free delivery", "On every TV, anywhere we deliver", true]].map(([t, d, gold]) => <div className="d-paybox" key={t}><strong className={gold ? "gold" : undefined}>{t}</strong><span className="d-emi">{d}</span></div>)}</div>
+      <div className="d-g6">{[["UPI", "GPay, PhonePe, Paytm, any UPI app"], ["Cards", "Visa, Mastercard, RuPay, Amex"], ["No-cost EMI", "6 or 9 months on HDFC, ICICI, SBI, Axis, Kotak", true], ["Net banking", "All major Indian banks"], ["Cash on delivery", "Pay at your door, on every TV"], ["Free delivery", "On every TV, anywhere we deliver", true]].map(([t, d, gold]) => <div className="d-paybox" key={t}><strong className={gold ? "gold" : undefined}>{t}</strong><span className="d-emi">{d}</span></div>)}</div>
     </div></section>
 
     {cmp.length >= 2 && <a className="d-cmpbar" href={"/compare?ids=" + cmp.join(",")}>Compare {cmp.length} TVs →</a>}
@@ -282,7 +282,7 @@ export function Home() {
 // The festive banner, the design's way: a dark card, the kicker in gold, the figures from the catalogue, the owner's festive-lights
 // living-room card as the picture. Also the opener of the offers page.
 // Bank and payment offers, 29 Oct: each bank offer drawn as the card it applies to (black and gold, with its chip), and No Cost EMI
-// as a strip whose 3, 6 and 9 month buttons show the real instalment on the lowest-priced No Cost EMI TV. Used on the home and offers pages.
+// as a strip whose 6 and 9 month buttons show the real instalment on the lowest-priced No Cost EMI TV. Used on the home and offers pages.
 const CHIP = <svg className="bk-chip" viewBox="0 0 46 34" aria-hidden="true"><rect x="1" y="1" width="44" height="32" rx="6" fill="url(#bkg)" stroke="#1F4FA8" strokeOpacity=".35" /><path d="M1 12h14m16 0h14M1 22h14m16 0h14M15 1v32M31 1v32M15 12h16v10H15z" fill="none" stroke="#1F4FA8" strokeOpacity=".45" /><defs><linearGradient id="bkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#C9D7F3" /><stop offset="1" stopColor="#3F6FD1" /></linearGradient></defs></svg>;
 const WAVES = <svg className="bk-nfc" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M15.5 2.5a13 13 0 0 1 0 19" /></svg>;
 export function BankPanel({ tvs, calc = true }) {
@@ -308,7 +308,7 @@ export function BankPanel({ tvs, calc = true }) {
         <label className="bk-pick"><span>TV</span><select value={tv.id} onChange={e => setId(+e.target.value)} aria-label="Choose a TV">{list.map(x => <option value={x.id} key={x.id}>{short(x)} · {money(x.price)}</option>)}</select></label>
         <div className="bk-seg" role="radiogroup" aria-label="EMI months">{plans.map(([n]) => <button type="button" role="radio" aria-checked={n === cur[0]} className={n === cur[0] ? "on" : ""} onClick={() => setM(n)} key={n}>{n} months</button>)}</div>
         <b className="bk-emi-v">{money(cur[1])}<small>/month</small></b>
-        <p className="bk-calc-note">{cur[0]} payments of {money(cur[1])}, total {money(tv.price)}. No interest; {emi[2].replace(/^3, 6 or 9 months on /, "on ").replace(/\.$/, "")}.</p>
+        <p className="bk-calc-note">{cur[0]} payments of {money(cur[1])}, total {money(tv.price)}. No interest; {emi[2].replace(/^6 or 9 months on /, "on ").replace(/\.$/, "")}.</p>
         <a className="bk-go" href={productUrl(tv)}>View this TV</a></div>}
     </div>
     {country !== "India" && <p className="d-bnote bk-intl">These offers are on Indian bank cards, for orders delivered in India, so they are shown in rupees.</p>}

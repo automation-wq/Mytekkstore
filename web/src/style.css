@@ -3588,3 +3588,9 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 .rv-store-h small { font-size:12.5px; color:#5F6775 } .rv-store h3 { margin:4px 0 12px; font-size:18px; line-height:1.35 }
 .rv-store-cols { display:grid; grid-template-columns:1fr 1fr; gap:16px } .rv-store-cols b { font-size:14px } .rv-store-cols ul { margin:6px 0 0; padding-left:18px; display:grid; gap:4px; font-size:14px; color:#3F4551 }
 .rv-store-v { margin:14px 0 0; font-size:14.5px; line-height:1.55 } @media (max-width:760px) { .rv-store-cols { grid-template-columns:1fr } .rv-store { padding:16px } }
+.sharerow .shbtn.mail { color:#fff; background:#1F4FA8; border-color:#1F4FA8 }
+
+.co-soon { margin:0 0 16px; padding:14px 16px; border-radius:12px; background:#F2F6FD; border:1px solid #C9D7F3; color:#163B80; font-size:14px } .co-place.soon { background:#8A909C !important; cursor:not-allowed }
+/* meeting list, 11 Dec: a shorter hero so more of the page shows. Boxed at 1240 px and centred (Croma's style), so the 2160 x 728 banners stay
+   whole and about 418 px tall on any large screen, instead of growing to 640 px full-width on a 1920 screen */
+@media (min-width:1280px) { .d-hero { max-width:1240px; margin:16px auto 0; border-radius:16px; overflow:hidden } .d-hero .d-slide.on { min-height:400px } }

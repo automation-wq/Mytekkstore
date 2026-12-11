@@ -34,7 +34,7 @@ export function Account() {
 function SignUp({ CFG, money, linkUser }) {
   const linking = !!linkUser;
   const { P } = useStore();
-  const tvs = (P || []).filter(p => p.cat === "Televisions"), emis = tvs.filter(p => p.emi).map(p => emiPlans(p.price)[2][1]), minEmi = emis.length ? Math.min(...emis) : 0;
+  const tvs = (P || []).filter(p => p.cat === "Televisions"), emis = tvs.filter(p => p.emi).map(p => emiPlans(p.price).at(-1)[1]), minEmi = emis.length ? Math.min(...emis) : 0;
   const reviews = tvs.flatMap(p => p.reviews || []), rating = reviews.length >= 3 ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1) : "";
   const next = /^\/(?!\/)[\w\/-]*(\?[\w=&%-]*)?$/.test(qs.get("next") || "") ? qs.get("next") : "/account";
   const [mode, setMode] = useState(linking || qs.get("mode") === "login" || qs.get("next") ? "login" : "signup");

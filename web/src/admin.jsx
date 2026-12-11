@@ -262,7 +262,7 @@ function ProductEditor({ d, id, money, go, reload, toast, CATS, BRANDS }) {
             <label className="ad-f">MRP<span className="ad-rs"><b>₹</b><input className="ad-in" name="mrp" type="number" required min="1" step="1" inputMode="numeric" value={pf.mrp} onChange={e => set("mrp", e.target.value)} /></span></label></div>
           <p className="ad-prev">{!price ? "Enter the price customers pay." : pct ? <><b>{pct}% off</b> · the customer saves {money(mrp - price)}</> : "Sold at MRP (no discount shown)"}</p>
           <label className="ad-tog"><input type="checkbox" checked={!pf.hidden} onChange={e => set("hidden", !e.target.checked)} /><span><b>Show on the store</b><small>{pf.hidden ? "Hidden: not listed, linked or sold. Orders already placed are not affected." : "Listed, searchable and on sale."}</small></span></label>
-          <label className="ad-tog"><input type="checkbox" checked={pf.emi} onChange={e => set("emi", e.target.checked)} /><span><b>No Cost EMI</b><small>{pf.emi && price ? "Shows “from " + money(emiPlans(price)[2][1]) + "/month over 9 months”" : "Shows the No Cost EMI tag and monthly price"}</small></span></label></div>
+          <label className="ad-tog"><input type="checkbox" checked={pf.emi} onChange={e => set("emi", e.target.checked)} /><span><b>No Cost EMI</b><small>{pf.emi && price ? "Shows “from " + money(emiPlans(price).at(-1)[1]) + "/month over 9 months”" : "Shows the No Cost EMI tag and monthly price"}</small></span></label></div>
         <div className="ad-card"><h2>Stock</h2>
           <div className="ad-step"><button type="button" aria-label="One less" onClick={() => set("stock", Math.max(0, (+pf.stock || 0) - 1))}>−</button><input className="ad-in" name="stock" type="number" required min="0" step="1" inputMode="numeric" value={pf.stock} onChange={e => set("stock", e.target.value)} aria-label="Units in stock" /><button type="button" aria-label="One more" onClick={() => set("stock", (+pf.stock || 0) + 1)}>+</button></div>
           <p className="ad-prev"><StockPill n={+pf.stock || 0} /></p></div>
@@ -436,6 +436,9 @@ function Settings({ CFG, toast, reload, d }) {
     ["Shopping assistant", CFG.chat, "The AI help chat answers from the catalogue.", "Gemini key in Vercel"]];
   return <section>
     <div className="ad-hd"><div><h1>Settings</h1><p>Your business details, what is connected, and the before-launch tools.</p></div></div>
+    <div className="ad-card ad-orders-sw"><h2>Taking orders</h2>
+      <label className="ad-tog"><input type="checkbox" checked={!CFG.ordersOff} onChange={async e => { try { await api("admin/shop", "PUT", { ordersOff: !e.target.checked }); toast(e.target.checked ? "Orders are open" : "Orders are closed: the site is browse-only"); reload(); } catch (x) { toast(x.message); } }} />
+        <span><b>{CFG.ordersOff ? "Orders closed: browse-only" : "Orders open"}</b><small>{CFG.ordersOff ? "Customers can browse, add to cart and wishlist; checkout says orders open soon." : "Untick to make the site browse-only until payments and delivery are ready."}</small></span></label></div>
     <Business d={d} toast={toast} reload={reload} />
     <div className="ad-card"><h2>Connections</h2><ul className="ad-links">{LINKS.map(([name, on, what, how]) => <li key={name}><span><b>{name}</b><small>{what}</small></span>{on ? <span className="ad-on">Connected</span> : <span className="ad-off" title={how}>Not connected<small>{how}</small></span>}</li>)}</ul></div>
     <div className="ad-card ad-dz"><h2>Before launch</h2><p className="ad-hint">Clears every customer account, every order and the message log; the catalogue, banners, campaigns and this admin account stay, and stock held by open orders comes back. Use it once, before real customers arrive.</p>

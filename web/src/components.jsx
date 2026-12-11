@@ -71,7 +71,7 @@ export function Card({ p, i = 0, sizes, compare }) {
       <small>{p.brand}</small><h3>{p.name}</h3>
       {chips.length > 0 && <ul className="cspecs" aria-label="Key specs">{chips.map(c => <li key={c}>{c}</li>)}</ul>}
       {p.reviews && p.reviews.length ? <Stars p={p} /> : <span className="stars none"><span>★★★★★</span> <small>No reviews yet</small></span>}{/* owner's sheet: a rating line on every card */}
-      <ul className="cfacts">{p.emi && <li className="emi"><Icon k="cash" /><span><b>No Cost EMI</b> from {money(emiPlans(p.price)[2][1])}/month</span></li>}{bankLine && <li className="cbank">{bankLine}</li>}{p.low30 && <li className="clow"><b>Lowest price</b>{" "}in 30 days</li>}<li><Icon k="truck" /><span><b>Free delivery</b> by {etaText().split(" to ").pop()}</span></li></ul></a>
+      <ul className="cfacts">{p.emi && <li className="emi"><Icon k="cash" /><span><b>No Cost EMI</b> from {money(emiPlans(p.price).at(-1)[1])}/month</span></li>}{bankLine && <li className="cbank">{bankLine}</li>}{p.low30 && <li className="clow"><b>Lowest price</b>{" "}in 30 days</li>}<li><Icon k="truck" /><span><b>Free delivery</b> by {etaText().split(" to ").pop()}</span></li></ul></a>
     {sizes && sizes.length > 1 && <span className="csizes"><small>Sizes</small>{sizes.map(([l, href, on]) => on ? <b key={l}>{l}</b> : <a href={href} key={l}>{l}</a>)}</span>}
     <Buy p={p} />{compare && <label className="ccmp"><input type="checkbox" checked={compare[0]} onChange={() => compare[1](p.id)} /> Compare</label>}</m.div>;
 }
@@ -405,7 +405,7 @@ export function QuickView() {
         <h2>{p.brand} {p.name}</h2>
         <Stars p={p} />
         <div className="price"><b>{money(p.price)}</b>{p.mrp > p.price && <><s>{money(p.mrp)}</s><span className="badge">{off(p)}% OFF</span></>}</div>
-        {p.emi && <p className="muted small">No Cost EMI from {money(emiPlans(p.price)[2][1])}/month</p>}
+        {p.emi && <p className="muted small">No Cost EMI from {money(emiPlans(p.price).at(-1)[1])}/month</p>}
         {(p.specs || []).length > 0 && <ul className="qspecs">{p.specs.slice(0, 5).map(([k, v]) => <li key={k}><span>{k}</span><b>{v}</b></li>)}</ul>}
         <div className="qactions"><Buy p={p} />{p.stock > 0 && <button type="button" className="btn ghost" data-buy={p.id}>Buy now</button>}<Heart p={p} /></div>
         <a className="alink qmore" href={productUrl(p)}>View full details →</a>

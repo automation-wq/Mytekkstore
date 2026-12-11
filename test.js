@@ -212,6 +212,10 @@ server.listen(0, "127.0.0.1", async () => {
       assert.equal(lines.length - 1, items, "one row per TV ordered");
       const future = await (await fetch(base + "/api/admin/orders/report?from=2099-01-01", { headers: { cookie: admin } })).text();
       assert.equal(future.replace(/^\uFEFF/, "").trim().split("\r\n").length, 1, "a date range with no orders gives just the header"); }
+    // browse-only: the admin closes orders, an order is refused with the opening-soon message, config says so; opening again works
+    { assert.equal((await call("/api/admin/shop", "PUT", { ordersOff: true }, admin)).status, 200); assert.equal((await call("/api/config")).data.ordersOff, true);
+      const r2 = await call("/api/orders", "POST", { ...addr, pay: "cod", items: [{ id: 26, qty: 1 }] }, buyer); assert.equal(r2.status, 409, "no orders while browse-only"); assert.match(r2.data.error, /opening for orders/);
+      assert.equal((await call("/api/admin/shop", "PUT", { ordersOff: false }, admin)).status, 200); assert.equal((await call("/api/config")).data.ordersOff, false); }
     // "Lowest price in 30 days": on a price unchanged for 30 days; on after a drop; off when the price goes back up within the 30 days
     { const get = async () => (await call("/api/products")).data.products.find(p => p.id === 17), p17 = await get();
       assert.equal(p17.low30, true, "a price unchanged for 30 days is the lowest of those 30 days"); assert.equal(p17.prices, undefined, "the price history stays on the server");

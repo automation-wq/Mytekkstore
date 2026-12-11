@@ -132,11 +132,11 @@ export const FAQ = [
   ["How can I check delivery availability?", "Enter your pincode in the Deliver to box on any product page. Every order is delivered free, usually within 3 to 5 days, and cash on delivery is available.", null],
   ["How do warranty and installation work?", "Every TV carries the brand's own warranty. To claim it, write to us from the Contact page with your order number and we connect you with the brand's service centre. Wall mounting is arranged with the delivery partner where the brand offers it; ask us before you order.", ["/returns", "Warranty and returns"]],
   ["Can I compare different television models?", "Yes. Tick Compare on up to four products in any list to see them side by side, or open the comparison table on a product page.", ["/televisions#compare", "Compare the models"]],
-  ["What payment offers are available?", "No Cost EMI over 3, 6 or 9 months on participating bank credit cards, plus the bank offers on the Offers page. Cash on delivery is available on every order.", ["/offers", "See the offers"]],
+  ["What payment offers are available?", "No Cost EMI over 6 or 9 months on participating bank credit cards, plus the bank offers on the Offers page. Cash on delivery is available on every order.", ["/offers", "See the offers"]],
   ["How is MyTekkStore different from Croma, Amazon or Flipkart?", "Price: factory-direct, no seller margin added. Delivery: free on every TV, not varying by seller. Cash on delivery: on every TV. No Cost EMI: on every smart TV, not selected items only. Product: genuine, with the brand's warranty. Support: direct from the store, not a call centre.", null],
   ["Is delivery free?", "Yes. Every order is delivered free, usually within 3 to 5 days. Enter your pincode on any product page to check your area.", null],
   ["Can I pay when the order arrives?", "Yes. Cash on delivery is available on every order.", null],
-  ["How does No Cost EMI work?", "On products marked No Cost EMI, the price is split over 3, 6 or 9 months on participating bank credit cards with no extra interest. The plans are listed on each product page.", ["/offers", "See the offers"]],
+  ["How does No Cost EMI work?", "On products marked No Cost EMI, the price is split over 6 or 9 months on participating bank credit cards with no extra interest. The plans are listed on each product page.", ["/offers", "See the offers"]],
   ["Are the products genuine?", "Yes. Mytekkstore sells genuine Elista products, each with the brand's warranty.", null],
   ["Google TV or WebOS: which should I pick?", "Both stream the usual apps. Google TV adds Google Assistant on the remote and recommendations across your apps; WebOS keeps a quick card-style home screen. The Televisions page shows them side by side.", ["/televisions#os", "Compare the operating systems"]],
   WARRANTY_QA[0], WARRANTY_QA[1],
@@ -222,7 +222,7 @@ export const KV_IMG = { "Televisions": "kv-tv", "Washing Machines": "kv-wash", "
 export const BANK_OFFERS = [
   ["HDFC Bank", "10% off", "Up to ₹2,000 on HDFC Bank credit cards and EMI.", "#004C8F", "Min. order ₹15,000 · Limited period", "Instant", "No code needed"],
   ["ICICI Bank", "₹1,500 off", "Flat discount on ICICI Bank debit and credit cards.", "#B02A30", "Min. order ₹25,000 · Limited period", "Instant", "No code needed"],
-  ["No Cost EMI", "0% interest", "3, 6 or 9 months on HDFC, ICICI, SBI, Axis and Kotak cards.", "#111111", "Interest borne by us", "0% interest", "Choose at checkout"],
+  ["No Cost EMI", "0% interest", "6 or 9 months on HDFC, ICICI, SBI, Axis and Kotak cards.", "#111111", "Interest borne by us", "0% interest", "Choose at checkout"],
   ["Axis Bank", "₹1,000 off", "On Axis Bank cards for orders above ₹25,000.", "#97144D", "Min. order ₹25,000 · Limited period", "Instant", "No code needed"],
 ];
 // what a bank offer saves on a price, read from the offer's own words: "10% off" stopped at "Up to ₹2,000", or a flat "₹1,500 off";
@@ -298,8 +298,8 @@ export const starRow = n => "★".repeat(n) + "☆".repeat(5 - n);
 const day = (from, n) => new Date(+new Date(from) + n * 864e5).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
 export const eta = (from = Date.now()) => [day(from, 3), day(from, 5)];
 export const etaText = from => eta(from).join(" to ");
-// No Cost EMI: the price split over 3, 6 and 9 months with no interest, as [months, per month]
-export const emiPlans = price => [3, 6, 9].map(n => [n, Math.ceil(price / n)]);
+// No Cost EMI: the price split over 6 or 9 months with no interest, as [months, per month]
+export const emiPlans = price => [6, 9].map(n => [n, Math.ceil(price / n)]);
 
 // Category pages: "Know before you buy" cards and the questions under them. General, factual copy only; what a particular model has
 // comes from the compare table, which reads the catalogue. [icon from ICONS, title, text]

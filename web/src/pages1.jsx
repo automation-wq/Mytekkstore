@@ -17,7 +17,7 @@ export { Home } from "./home.jsx";
 export function Offers() {
   const { P, CATS, catImg, money } = useStore();
   const [left, setLeft] = useState(0);
-  const tvs = P.filter(p => p.cat === "Televisions"), minEmi = tvs.some(p => p.emi) ? Math.min(...tvs.filter(p => p.emi).map(p => emiPlans(p.price)[2][1])) : 0; // the banner's figures, as on the home page
+  const tvs = P.filter(p => p.cat === "Televisions"), minEmi = tvs.some(p => p.emi) ? Math.min(...tvs.filter(p => p.emi).map(p => emiPlans(p.price).at(-1)[1])) : 0; // the banner's figures, as on the home page
   useEffect(() => { document.title = FESTIVE.title + " | Mytekkstore"; if (!FESTIVE.ends) return; const t = setInterval(() => setLeft(Math.max(0, Math.floor((new Date(FESTIVE.ends) - Date.now()) / 1000))), 1000); return () => clearInterval(t); }, []);
   const deals = P.some(p => off(p) > 0) ? P.filter(p => off(p) > 0).sort((a, b) => off(b) - off(a)) : tvs.filter(p => p.emi).sort((a, b) => a.price - b.price); // without a discount in the catalogue (27 Oct): the No Cost EMI models, lowest price first
   const maxOff = c => Math.max(0, ...P.filter(p => !c || p.cat === c).map(off)); // real figures from the catalogue
@@ -48,7 +48,7 @@ export function Cart() {
         <div className="lines cart-lines"><AnimatePresence initial={false}>{Object.keys(cart).map(id => <m.div layout key={id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 40 }} transition={{ type: "spring", stiffness: 320, damping: 32 }}><Line p={byId(id)} /></m.div>)}</AnimatePresence></div></section></div>
       <aside className="co-side"><div className="co-card co-sum"><div className="co-sumhd"><h2>Order summary</h2></div>
         <div className="co-price"><h3>Price details</h3><div><span>{mrpOff > 0 ? "Total MRP" : "Price"} ({cartCount()} item{cartCount() === 1 ? "" : "s"})</span><span>{money(mrpOff > 0 ? mrpTotal : cartTotal())}</span></div>{mrpOff > 0 && <div className="g"><span>Discount on MRP</span><span>−{money(mrpOff)}</span></div>}<div><span>Delivery</span><span className="g">Free</span></div>
-          <div className="tot grand"><span>Total amount</span><b>{money(cartTotal())}</b></div>{emiAny && <p className="co-emi">No Cost EMI from <b>{money(emiPlans(cartTotal())[2][1])}/month</b> on participating cards.</p>}</div>
+          <div className="tot grand"><span>Total amount</span><b>{money(cartTotal())}</b></div>{emiAny && <p className="co-emi">No Cost EMI from <b>{money(emiPlans(cartTotal()).at(-1)[1])}/month</b> on participating cards.</p>}</div>
         <a className="co-place ck-place" href="/checkout">Proceed to checkout</a><a className="co-cont" href="/">Continue shopping</a><p className="co-tax">Coupons are applied at checkout</p></div>
         <div className="co-trust"><span><Icon k="lock" />Secure checkout</span><span><Icon k="medal" />100% genuine</span><span><Icon k="undo" />{POLICY.returnDays}-day returns</span></div></aside>
     </div>
@@ -114,7 +114,7 @@ export function Checkout() {
     }
   };
   const PAY = [["cod", "Cash on delivery", "Pay at your door when the TV arrives", "cash"], ["UPI", "UPI", "Google Pay, PhonePe, Paytm or any UPI app", "bolt"], ["Card", "Credit or debit card", emiAny ? "Visa, Mastercard, RuPay · No Cost EMI on HDFC, ICICI, SBI, Axis and Kotak" : "Visa, Mastercard, RuPay", "cart"], ["Net banking", "Net banking", "All major Indian banks", "shield"]];
-  const placeBtn = cls => <button type="submit" form="ckform" className={"co-place ck-place " + cls} ref={cls === "main" ? placeRef : undefined} onClick={e => { const b = e.currentTarget; setTimeout(() => { b.disabled = true; }, 0); setTimeout(() => { b.disabled = false; }, 6000); }}>{cls === "bar" ? "Place order" : "Place order · " + money(total)}</button>;
+  const placeBtn = cls => payCfg && payCfg.ordersOff ? <button type="button" className={"co-place ck-place soon " + cls} disabled>Orders open soon</button> : <button type="submit" form="ckform" className={"co-place ck-place " + cls} ref={cls === "main" ? placeRef : undefined} onClick={e => { const b = e.currentTarget; setTimeout(() => { b.disabled = true; }, 0); setTimeout(() => { b.disabled = false; }, 6000); }}>{cls === "bar" ? "Place order" : "Place order · " + money(total)}</button>;
   return <div className="co">
     <ol className="co-steps" aria-label="Checkout steps"><li className="done"><a href="/cart"><i><Icon k="check" /></i><span>Cart</span></a></li><li className="on" aria-current="step"><i>2</i><span>Delivery &amp; payment</span></li><li><i>3</i><span>Confirmation</span></li></ol>
     <div className="co-cols">
@@ -162,7 +162,7 @@ export function Checkout() {
             <div><span>Delivery</span><span className="g">Free</span></div>
             <div className="tot grand"><span>Total amount</span><b>{money(total)}</b></div>
             {saving > 0 && <p className="co-save">You save {money(saving)} on this order</p>}
-            {emiAny && <p className="co-emi">No Cost EMI from <b>{money(emiPlans(total)[2][1])}/month</b> over 9 months on participating cards.</p>}
+            {emiAny && <p className="co-emi">No Cost EMI from <b>{money(emiPlans(total).at(-1)[1])}/month</b> over 9 months on participating cards.</p>}
           </div>
           {err && <p className="co-err" role="alert">{err}</p>}
           {placeBtn("main")}
@@ -173,6 +173,7 @@ export function Checkout() {
         <p className="co-help">Questions? <a href="/shipping-policy">Delivery</a> · <a href="/refund-policy">Returns</a> · <a href="/contact">Contact us</a></p>
       </aside>
     </div>
+    {payCfg && payCfg.ordersOff && <p className="co-soon" role="status"><b>We are opening for orders very soon.</b> Your cart and wishlist are saved, so you can come back and order in one tap.</p>}
     <div className="co-bar" aria-label="Order total"><span><b>{money(total)}</b><a href="#co-sum" onClick={e => { e.preventDefault(); document.querySelector(".co-sum").scrollIntoView({ behavior: "smooth", block: "start" }); }}>View price details</a></span>{err && <small className="co-barerr" role="alert">{err}</small>}{placeBtn("bar")}</div>
   </div>;
 }
