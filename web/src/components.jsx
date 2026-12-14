@@ -27,7 +27,7 @@ export const Photo = ({ p, main, sizes = "(max-width:760px) 46vw, 240px" }) => {
 const noPhoto = e => { const im = e.currentTarget; im.onerror = null; im.removeAttribute("srcset"); im.src = "/img/placeholder.svg"; };
 // a big photo (hero, category banner, tile) in its WebP sizes; eager for the one at the top of the page
 export const KvImg = ({ src, sizes, className, eager }) => { const [w, h] = dims(src); return <img className={className} src={pic(src, 960)} srcSet={picSet(src)} sizes={sizes} alt="" width={w} height={h} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />; };
-export const Stars = ({ p }) => p.reviews && p.reviews.length ? <span className="stars" title={avg(p).toFixed(1) + " out of 5"}><span>{starRow(Math.round(avg(p)))}</span> <small>{avg(p).toFixed(1)} ({p.reviews.length})</small></span> : null;
+export const Stars = ({ p }) => p.reviews && p.reviews.length ? <span className="stars short" title={avg(p).toFixed(1) + " out of 5"}>★ <small>{avg(p).toFixed(1)}</small></span> : null; // tester's report: the score only, no count
 export function Stepper({ p }) {
   const { qtyOf } = useStore();
   return <div className="stepper"><button data-q={p.id} data-n={qtyOf(p.id) - 1} aria-label="Decrease quantity">−</button><span>{qtyOf(p.id)}</span><button data-q={p.id} data-n={qtyOf(p.id) + 1} aria-label="Increase quantity">+</button></div>;
@@ -70,7 +70,7 @@ export function Card({ p, i = 0, sizes, compare }) {
       {p.mrp > p.price && <em className="save">{off(p)}% off · Save {money(p.mrp - p.price)}</em>}
       <small>{p.brand}</small><h3>{p.name}</h3>
       {chips.length > 0 && <ul className="cspecs" aria-label="Key specs">{chips.map(c => <li key={c}>{c}</li>)}</ul>}
-      {p.reviews && p.reviews.length ? <Stars p={p} /> : <span className="stars none"><span>★★★★★</span> <small>No reviews yet</small></span>}{/* owner's sheet: a rating line on every card */}
+      <Stars p={p} />
       <ul className="cfacts">{p.emi && <li className="emi"><Icon k="cash" /><span><b>No Cost EMI</b> from {money(emiPlans(p.price).at(-1)[1])}/month</span></li>}{bankLine && <li className="cbank">{bankLine}</li>}{p.low30 && <li className="clow"><b>Lowest price</b>{" "}in 30 days</li>}<li><Icon k="truck" /><span><b>Free delivery</b> by {etaText().split(" to ").pop()}</span></li></ul></a>
     {sizes && sizes.length > 1 && <span className="csizes"><small>Sizes</small>{sizes.map(([l, href, on]) => on ? <b key={l}>{l}</b> : <a href={href} key={l}>{l}</a>)}</span>}
     <Buy p={p} />{compare && <label className="ccmp"><input type="checkbox" checked={compare[0]} onChange={() => compare[1](p.id)} /> Compare</label>}</m.div>;

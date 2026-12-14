@@ -74,7 +74,7 @@ export function Checkout() {
   useEffect(() => { document.title = "Checkout | Mytekkstore"; }, []);
   useEffect(() => { if (cartCount()) track("begin_checkout", { value: cartTotal(), signedIn: !!me }); if (cartCount() && !me) location.replace("/account?next=/checkout"); else if (cartCount() && me && !me.phoneVerified) location.replace("/account?verify=1&next=%2Fcheckout"); }, []); // customers must sign in, with a verified mobile number, before checkout
   // the pincode fills city and state from India Post (both stay editable)
-  const lookupPin = async v => { setPinMsg(""); if (!/^\d{6}$/.test(v)) return; try { const d = await api("pincode/" + v); if (d.district) { setWhere({ city: d.district, state: d.state }); setPinMsg("Delivers to " + d.district + ", " + d.state); } } catch {} };
+  const lookupPin = async v => { setPinMsg(""); if (!/^\d{6}$/.test(v)) return; try { const d = await api("pincode/" + v); setWhere({ city: d.district || "", state: d.state || "" }); if (d.district) setPinMsg("Delivers to " + d.district + ", " + d.state); } catch { setWhere({ city: "", state: "" }); } };
   useEffect(() => { if (me && !saved.length) lookupPin(me.pin || ""); }, [me && me.id]); // above the early returns
   if (!cartCount()) return <Box title="Nothing to check out" text="Your cart is empty." href="/" cta="Continue shopping" />;
   if (!me) return null;

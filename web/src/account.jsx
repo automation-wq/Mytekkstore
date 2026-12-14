@@ -275,7 +275,7 @@ function AddressFlow({ me, address, onDone, onCancel }) {
   const [step, setStep] = useState(address ? 2 : 1), [pin, setPin] = useState(address ? address.pin : me.pin || ""), [look, setLook] = useState(null), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const [a, setA] = useState(address || { label: "Home", name: me.name || "", line1: "", line2: "", landmark: "", city: "", state: "", phone: me.phone || "", isDefault: !(me.addresses || []).length });
   const set = (k, v) => setA(x => ({ ...x, [k]: v }));
-  const check = async () => { setErr(""); if (!/^\d{6}$/.test(pin)) return setErr("Please enter a 6-digit pincode."); setBusy(true); try { const d = await api("pincode/" + pin); setLook(d); setA(x => ({ ...x, city: d.district || x.city, state: d.state || x.state, line2: x.line2 || (d.area ? d.area : "") })); } catch (x) { setLook({ pin, soft: x.message }); } finally { setBusy(false); } };
+  const check = async () => { setErr(""); if (!/^\d{6}$/.test(pin)) return setErr("Please enter a 6-digit pincode."); setBusy(true); try { const d = await api("pincode/" + pin); setLook(d); setA(x => ({ ...x, city: d.district || "", state: d.state || "", line2: x.line2 || (d.area ? d.area : "") })); } catch (x) { setLook({ pin, soft: x.message }); } finally { setBusy(false); } };
   const save = async e => { e.preventDefault(); setErr(""); setBusy(true); try { await api(address ? "me/addresses/" + address.id : "me/addresses", "POST", { ...a, pin }); setStep(3); } catch (x) { setErr(x.message); } finally { setBusy(false); } };
   return <div className="acc-flow">
     {step === 1 && <div className="acc-card acc-step"><span className="acc-pill2">Step 1 · Where should we deliver?</span><h2 className="acc-h2">Enter your pincode</h2>

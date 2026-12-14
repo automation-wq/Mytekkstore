@@ -54,12 +54,13 @@ const emi9 = p => emiPlans(p.price).at(-1)[1];
 
 // one product card, the design's layout: badges, wishlist, the owner's front card cropped to the set, stars, title, three points, price, EMI line, two buttons, compare
 function DCard({ p, tag, tagTone, money, compare }) {
+  const { wish } = useStore();
   const d = off(p), n = (p.reviews || []).length;
   return <div className="d-card d-prod">
     <div className="d-badges">{[d > 0 && <span className="d-badge" key="off">{d}% off</span>, tag && <span className={"d-badge " + (tagTone || "dark")} key="tag">{tag}</span>, n === 0 && <span className="d-badge new" key="new">New in store</span>, twoYear(p) && <span className="d-badge warr" key="warr">1+1 yr warranty</span>].filter(Boolean).slice(0, 2)}</div>{/* two badges at most, in this order, so they always fit on one line */}
-    <button type="button" className="d-wish" data-wish={p.id} aria-label="Add to wishlist">{I.heart}</button>
+    <button type="button" className={"d-wish" + (wish.includes(p.id) ? " on" : "")} data-wish={p.id} aria-label={wish.includes(p.id) ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={wish.includes(p.id)}>{I.heart}</button>
     <a className={"d-ph" + (/_main.webp$/.test(p.img || "") ? " white" : "")} href={productUrl(p)} aria-label={title(p)}><img src={pic(p.img, 480)} srcSet={picSet(p.img)} sizes="(max-width:760px) 46vw, 300px" alt="" loading="lazy" width="1500" height="1500" /></a>
-    {n > 0 ? <span className="d-stars">★★★★★ <span>{avg(p).toFixed(1)} ({n})</span></span> : <span className="d-stars none">★★★★★ <span>No reviews yet</span></span>}
+    {n > 0 && <span className="d-stars short">★ <span>{avg(p).toFixed(1)}</span></span>}
     <a className="d-title" href={productUrl(p)}>{title(p)}</a>
     <ul className="d-pts">{(p.features || []).slice(0, 3).map(f => <li key={f}>{f.replace(/ · /g, " & ")}</li>)}</ul>
     <div className="d-pricerow"><span className="d-price">{money(p.price)}</span>{p.mrp > p.price && <span className="d-mrp">{money(p.mrp)}</span>}</div>
@@ -93,6 +94,14 @@ function Resolution({ cards, money }) {
     </a>)}</div>
   </>;
 }
+function Countdown() {
+  const until = () => { const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })); return 86400 - (ist.getHours() * 3600 + ist.getMinutes() * 60 + ist.getSeconds()); };
+  const [s, setS] = useState(until); useEffect(() => { const t = setInterval(() => setS(until()), 1000); return () => clearInterval(t); }, []);
+  const two = n => String(n).padStart(2, "0");
+  return <span className="d-count" role="timer" aria-label="Deals refresh in">Refreshes in <b>{two(Math.floor(s / 3600))}</b>h <b>{two(Math.floor(s / 60) % 60)}</b>m <b>{two(s % 60)}</b>s</span>;
+}
+// Shop by size in four groups (tester's report, 14 Dec: "Size Up Your Screen"); each opens the TVs of that range
+const SIZE_GROUPS = [["Up to", "32", 0, 32, "Bedrooms and kitchens"], ["33\" to", "43", 33, 43, "Small rooms"], ["44\" to", "54", 44, 54, "Living rooms"], ["", "55", 55, 999, "Big living rooms, home theatre"]];
 export function Home() {
   const { P, money } = useStore();
   const tvs = P.filter(p => p.cat === "Televisions");
@@ -108,8 +117,10 @@ export function Home() {
   const toggleCmp = id => setCmp(c => c.includes(id) ? c.filter(x => x !== id) : c.length >= 4 ? c : [...c, id]);
   const compare = [cmp, toggleCmp];
   // the deals timer: the row refreshes at midnight, India time
-  const [left, setLeft] = useState(0);
-  useEffect(() => { const tick = () => { const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })); setLeft(24 * 60 - ist.getHours() * 60 - ist.getMinutes()); }; tick(); const t = setInterval(tick, 30000); return () => clearInterval(t); }, []);
+  // the Help button steps aside while the banner's slide tabs are on screen, so it never covers the fourth tab (tester's report)
+  useEffect(() => { const t = document.querySelector(".d-tabs"); if (!t || !window.IntersectionObserver) return;
+    const io = new IntersectionObserver(([e]) => document.body.classList.toggle("hero-tabs-in", e.isIntersecting)); io.observe(t);
+    return () => { io.disconnect(); document.body.classList.remove("hero-tabs-in"); }; }, []);
   useEffect(() => { document.title = "Mytekkstore | Elista Smart TVs at factory-direct prices"; }, []);
   const swipeStart = e => { touch.current = e.touches[0].clientX; };
   const swipeEnd = e => { const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 40) setCur(c => (c + (dx < 0 ? 1 : 3)) % 4); };
@@ -160,7 +171,7 @@ export function Home() {
     </section>
 
     <section className="d-wrap" id="deals" style={{ paddingTop: 48 }}>
-      <Head h="Deals of the Day" link="All deals" href={listUrl({ cat: "Televisions", sort: "off" })}><span className="d-count">Refreshes in <b>{String(Math.floor(left / 60)).padStart(2, "0")}</b>h <b>{String(left % 60).padStart(2, "0")}</b>m</span></Head>
+      <Head h="Deals of the Day" link="All deals" href={listUrl({ cat: "Televisions", sort: "off" })}><Countdown /></Head>
       <div className="d-g4 d-roomy d-rail">{deals.map(({ p, tag, tone }) => <DCard p={p} tag={tag} tagTone={tone} money={money} compare={compare} key={p.id} />)}</div>
     </section>
 
@@ -194,11 +205,13 @@ export function Home() {
     </section>
 
     <section className="d-wrap d-sec" id="sizes">
-      <Head h="Shop by size" sub={"Sit 1.5× the screen width away for the best picture. Example: a 55\" TV suits a sofa about 2 metres from the wall."} link="Size guide" href="/buying-guide" />
-      <div className="d-lineup d-rail d-rail-sz">{(used => [...sizes].sort((x, y) => x.n - y.n).map((sz, i) => { const list = bySize(sz.n), want = [/QLED/, /Google/, /Coolita|Android/, /WebOS/, /Mini-LED/, /Google/, /WebOS/][i % 7], screen = p => /_main\.webp$/.test(p.img || "") ? p.img.replace("_main.", "_screen.") : "", sp = list.find(p => screen(p) && !used.has(screen(p)) && want.test(p.name + " " + (p.os || ""))) || list.find(p => screen(p) && !used.has(screen(p))) || list.find(screen), shot = SIZE_SHOT[sz.n] ? [W(SIZE_SHOT[sz.n])] : sp && [screen(sp)], _u = sp && used.add(screen(sp)), cm = cmOf(list[0] || {}); return <a className="d-sz" href={listUrl({ cat: "Televisions", size: sz.n })} key={sz.n}>
-        <span className="d-szstage" aria-hidden="true"><span className="d-szscreen" style={{ width: Math.round(34 + (sz.n - 24) / (85 - 24) * 64) + "%" }}>{shot && <img src={pic(shot[0], 480)} alt="" loading="lazy" width="480" height="480" />}</span><span className="d-szstand"></span></span>
-        <span className="d-szinfo"><strong>{sz.n}"</strong><small>{cm ? cm + " cm · " : ""}{DIST[sz.n] || ""}</small><span className="d-szroom">{rooms[sz.n] || "Living room"}</span><span className="d-szfrom">from <b>{from(list)}</b></span></span>
-      </a>; }))(new Set())}</div>{/* a different screen picture for each size where the catalogue has one */}
+      <Head h="Size up your screen" sub={"Sit 1.5× the screen width away for the best picture. Example: a 55\" TV suits a sofa about 2 metres from the wall."} link="Size guide" href="/buying-guide" />
+      <div className="szg" style={{ "--n": SIZE_GROUPS.filter(([, , a, b]) => tvs.some(p => inchOf(p) >= a && inchOf(p) <= b)).length }}>{SIZE_GROUPS.map(([pre, big, a, b, note], i) => { const list = tvs.filter(p => inchOf(p) >= a && inchOf(p) <= b); if (!list.length) return null;
+        return <a className="szg-c" href={listUrl({ cat: "Televisions", size: b === 999 ? a + "+" : a ? a + "-" + b : "-" + b })} key={big}>
+          <span className="szg-tv" style={{ "--w": 52 + i * 14 + "%" }} aria-hidden="true"><span className="szg-scr"><i className="a1" /><i className="a2" />
+            <span className="szg-t">{pre && <small>{pre}</small>}<b>{big}"</b>{!pre && <small>&amp; Above</small>}</span></span><span className="szg-stand" /></span>
+          <span className="szg-f"><span>{note}</span><span>{list.length} TV{list.length === 1 ? "" : "s"} · from <b>{money(Math.min(...list.map(p => p.price)))}</b></span></span>
+        </a>; })}</div>
     </section>
 
     <section className="d-wrap d-sec" id="types">

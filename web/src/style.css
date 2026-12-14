@@ -3594,3 +3594,33 @@ h1.explore.srch { text-align:left; font-size:34px; margin:12px 0 18px }
 /* meeting list, 11 Dec: a shorter hero so more of the page shows. Boxed at 1240 px and centred (Croma's style), so the 2160 x 728 banners stay
    whole and about 418 px tall on any large screen, instead of growing to 640 px full-width on a 1920 screen */
 @media (min-width:1280px) { .d-hero { max-width:1240px; margin:16px auto 0; border-radius:16px; overflow:hidden } .d-hero .d-slide.on { min-height:400px } }
+
+/* tester's report, 14 Dec 2026 */
+/* one menu item lit at a time: while the pointer is on the bar, the current page's item gives way to the hovered one */
+#hdr .gbar:hover .l0.cur:not(:hover):not(.open) .l0link { color:#111 } #hdr .gbar:hover .l0.cur:not(:hover):not(.open) .l0link::after { transform:scaleX(0) }
+/* saved TVs: a red, filled heart on the home cards too */
+.d-wish.on { border-color:#FCECEE; background:#FCECEE } .d-wish.on svg { stroke:#BE1421; fill:#BE1421 }
+/* ratings: the score only */
+.d-stars.short, .stars.short { color:#E8A317; font-weight:700 } .d-stars.short span, .stars.short small { color:#111; font-size:13px; font-weight:700 }
+/* count badges on the header icons, on the icon's corner (like an app's notification count) */
+#hdr .hlink[aria-label="Wishlist"], #hdr .hlink[aria-label="Cart"] { position:relative } #hdr .hlink .count { position:absolute; top:-6px; right:-6px; min-width:19px; height:19px; padding:0 5px; font-size:11px; border:2px solid #fff; border-radius:999px; background:#BE1421; color:#fff }
+/* phones: the cart sits in the bottom bar, so the header shows the wishlist instead of a second cart */
+@media (max-width:760px) { #hdr .hlink[aria-label="Wishlist"] { display:inline-flex !important } #hdr .hlink[aria-label="Cart"] { display:none !important } }
+/* the Help button stays clear of the banner's slide tabs */
+body.hero-tabs-in .chatfab { opacity:0; pointer-events:none; transform:translateY(12px) } .chatfab { transition:opacity .25s, transform .25s }
+/* Size up your screen: four size groups as dark cards with a TV outline that grows with the size */
+.szg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px }
+.szg-c { display:flex; flex-direction:column; gap:16px; padding:22px 18px 18px; border-radius:18px; background:#1E1F24; color:#fff; text-decoration:none; transition:transform .2s, box-shadow .2s }
+.szg-c:hover { transform:translateY(-3px); box-shadow:0 18px 36px -20px rgba(0,0,0,.55); color:#fff }
+.szg-tv { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:150px }
+.szg-scr { position:relative; width:var(--w); aspect-ratio:16 / 10; border:2px solid #fff; border-radius:6px; display:grid; place-items:center }
+.szg-scr i { position:absolute; width:22%; height:2px; background:#fff } .szg-scr i::after { content:""; position:absolute; width:8px; height:8px; border:2px solid #fff; border-width:2px 0 0 2px }
+.szg-scr .a1 { left:8%; top:16%; transform:rotate(30deg); transform-origin:left } .szg-scr .a1::after { left:-1px; top:-4px; transform:rotate(-45deg) }
+.szg-scr .a2 { right:8%; bottom:16%; transform:rotate(30deg); transform-origin:right } .szg-scr .a2::after { right:-1px; top:-4px; transform:rotate(135deg) }
+.szg-t { display:flex; flex-direction:column; align-items:center; line-height:1 } .szg-t small { font-size:13px; font-weight:600; color:#FF8A93 } .szg-t b { font-family:var(--d-font); font-size:clamp(26px,3vw,38px); font-weight:800; margin:2px 0 }
+.szg-stand { width:24%; height:3px; margin-top:8px; border-radius:2px; background:#fff }
+.szg-f { display:flex; flex-direction:column; gap:3px; padding-top:12px; border-top:1px solid #33353C; font-size:13px; color:#B9BDC6 } .szg-f b { color:#fff }
+@media (max-width:760px) { .szg { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px } .szg-c { padding:16px 12px 14px } .szg-tv { height:110px } .szg-f { font-size:12px } }
+.szg { grid-template-columns:repeat(var(--n,4),minmax(0,1fr)) } .szg-tv { height:170px } .szg-scr { width:min(var(--w), 250px) }
+@media (max-width:760px) { .szg { grid-template-columns:repeat(2,minmax(0,1fr)) } .szg-tv { height:120px } .szg-scr { width:min(var(--w), 150px) } }
+@media (max-width:760px) { .szg-scr i { width:14% } .szg-t b { font-size:24px } .szg-t small { font-size:11px } .szg-scr .a1 { left:6%; top:12% } .szg-scr .a2 { right:6%; bottom:12% } }

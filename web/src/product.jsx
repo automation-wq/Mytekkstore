@@ -150,7 +150,7 @@ export function Product() {
       <div className="pinfo">
         <a className={"pbrand" + (brandLogo(p.brand) ? " logo" : "")} href={brandUrl(p.brand)} aria-label={"All " + p.brand + " televisions"}>{brandLogo(p.brand) ? <img src={brandLogo(p.brand)} alt={p.brand} width="297" height="109" /> : p.brand}</a>{p.os ? <a className="ostag" href={osUrl(p.os)}>{p.os}</a> : <span className="ostag plain">Non-smart TV</span>}
         <h1>{p.brand} {p.name}</h1>
-        <p className="rating"><Stars p={p} />{!(p.reviews || []).length && <span className="muted" style={{ fontSize: 13 }}>No reviews yet</span>} <a className="alink" href="#t-rev" data-tab="t-rev" style={{ fontSize: 13 }}>See reviews</a></p>
+        {(p.reviews || []).length > 0 && <p className="rating"><Stars p={p} /> <a className="alink" href="#t-rev" data-tab="t-rev" style={{ fontSize: 13 }}>See reviews</a></p>}
         <div className="price"><b>{money(p.price)}</b>{save$ && <><s>{money(p.mrp)}</s><span className="badge">{off(p)}% OFF</span></>}</div>
         <p className="muted" style={{ fontSize: 13 }}>Inclusive of all taxes{save$ ? ` · You save ${money(p.mrp - p.price)}` : ""}</p>
         {p.low30 && <p className="plow"><b>Lowest price</b>{" "}in the last 30 days</p>}
