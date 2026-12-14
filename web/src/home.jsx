@@ -3,6 +3,7 @@
 // ([PRICE], [XX]% OFF, [n], [City], [X] days) are filled from the catalogue or left out when the store has nothing honest to show.
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "./store.jsx";
+import { load, save } from "./api.js";
 import { BANK_OFFERS, bankSaving, off, emiPlans, etaText, productUrl, listUrl, catSizes, pic, picSet, avg, brandLogo } from "./data.js";
 
 const HOME = "img/home/";
@@ -59,7 +60,7 @@ function DCard({ p, tag, tagTone, money, compare }) {
   return <div className="d-card d-prod">
     <div className="d-badges">{[d > 0 && <span className="d-badge" key="off">{d}% off</span>, tag && <span className={"d-badge " + (tagTone || "dark")} key="tag">{tag}</span>, n === 0 && <span className="d-badge new" key="new">New in store</span>, twoYear(p) && <span className="d-badge warr" key="warr">1+1 yr warranty</span>].filter(Boolean).slice(0, 2)}</div>{/* two badges at most, in this order, so they always fit on one line */}
     <button type="button" className={"d-wish" + (wish.includes(p.id) ? " on" : "")} data-wish={p.id} aria-label={wish.includes(p.id) ? "Remove from wishlist" : "Add to wishlist"} aria-pressed={wish.includes(p.id)}>{I.heart}</button>
-    <a className={"d-ph" + (/_main.webp$/.test(p.img || "") ? " white" : "")} href={productUrl(p)} aria-label={title(p)}><img src={pic(p.img, 480)} srcSet={picSet(p.img)} sizes="(max-width:760px) 46vw, 300px" alt="" loading="lazy" width="1500" height="1500" /></a>
+    <a className={"d-ph" + (p.room ? " room" : /_main.webp$/.test(p.img || "") ? " white" : "")} href={productUrl(p)} aria-label={title(p)}>{p.room && <img className="d-room" src={pic(p.room, 480)} srcSet={picSet(p.room)} sizes="(max-width:760px) 46vw, 300px" alt="" loading="lazy" width="1200" height="737" />}<img className={p.room ? "d-alt" : undefined} src={pic(p.img, 480)} srcSet={picSet(p.img)} sizes="(max-width:760px) 46vw, 300px" alt="" loading="lazy" width="1500" height="1500" /></a>
     {n > 0 && <span className="d-stars short">★ <span>{avg(p).toFixed(1)}</span></span>}
     <a className="d-title" href={productUrl(p)}>{title(p)}</a>
     <ul className="d-pts">{(p.features || []).slice(0, 3).map(f => <li key={f}>{f.replace(/ · /g, " & ")}</li>)}</ul>
@@ -93,6 +94,15 @@ function Resolution({ cards, money }) {
       <span className="rc-f"><span>{c.sizes.map(n => n + '"').join(", ")}</span><b>From {money(c.c.price)}</b></span>
     </a>)}</div>
   </>;
+}
+// a thin offer strip above Deals of the Day (Abhimanyu): the live bank offer and EMI, one line, closable, remembered once closed
+function PromoStrip() {
+  const [shut, setShut] = useState(() => !!load("promoShut", "")); if (shut) return null;
+  const hdfc = BANK_OFFERS.find(o => /HDFC/.test(o[0]));
+  return <div className="d-wrap"><div className="promo-strip" role="region" aria-label="Offer">
+    <span className="ps-tag">Offer</span>
+    <a href="/offers"><b>{hdfc ? hdfc[1] + " with " + hdfc[0] : "Bank offers"}</b>{hdfc ? " (" + hdfc[2].replace(/\.$/, "").replace(/ on HDFC Bank.*$/, "") + ")" : ""} · No Cost EMI for 6 or 9 months · Free delivery on every TV <u>See offers</u></a>
+    <button type="button" className="ps-x" aria-label="Close this offer" onClick={() => { save("promoShut", "1"); setShut(true); }}>×</button></div></div>;
 }
 function Countdown() {
   const until = () => { const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })); return 86400 - (ist.getHours() * 3600 + ist.getMinutes() * 60 + ist.getSeconds()); };
@@ -170,6 +180,7 @@ export function Home() {
       <div className="d-dots d-tabs" role="tablist">{slides.map((s, i) => <button type="button" role="tab" aria-selected={i === cur} aria-label={"Slide " + (i + 1) + ": " + s.h} className={i === cur ? "on" : undefined} onClick={() => setCur(i)} key={s.key}><b>{String(i + 1).padStart(2, "0")}</b><span>{s.tab}</span>{i === cur && <i className="d-prog" key={cur} aria-hidden="true" />}</button>)}</div>
     </section>
 
+    <PromoStrip money={money} />
     <section className="d-wrap" id="deals" style={{ paddingTop: 48 }}>
       <Head h="Deals of the Day" link="All deals" href={listUrl({ cat: "Televisions", sort: "off" })}><Countdown /></Head>
       <div className="d-g4 d-roomy d-rail">{deals.map(({ p, tag, tone }) => <DCard p={p} tag={tag} tagTone={tone} money={money} compare={compare} key={p.id} />)}</div>

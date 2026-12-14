@@ -437,7 +437,8 @@ const low30 = p => {
   const seen = [...h.filter(x => Date.parse(x.at) <= start).slice(-1), ...h.filter(x => Date.parse(x.at) > start)].map(x => x.price);
   return seen.every(v => v >= p.price);
 };
-const publicProduct = ({ prices, ...p }) => ({ ...p, low30: low30({ ...p, prices }), reviews: (p.reviews || []).map(({ userId, ...r }) => r), questions: (p.questions || []).map(({ userId, answers, ...q }) => ({ ...q, answers: (answers || []).map(({ userId: u, ...a }) => a) })) });
+const ROOM = Object.fromEntries(seedProducts().map(p => [p.id, ((p.images || [])[0] || "").replace(/_2\.webp$/, "_room.webp")]).filter(([, r]) => /_room\.webp$/.test(r) && fs.existsSync(path.join(PUBLIC, r))));
+const publicProduct = ({ prices, ...p }) => ({ ...p, room: ROOM[p.id] || "", low30: low30({ ...p, prices }), reviews: (p.reviews || []).map(({ userId, ...r }) => r), questions: (p.questions || []).map(({ userId, answers, ...q }) => ({ ...q, answers: (answers || []).map(({ userId: u, ...a }) => a) })) });
 on("GET", "products", ({ req, user }) => ({ products: (user && user.admin && /[?&]all=1\b/.test(req.url) ? db.products.map(p => ({ ...p, hidden: hiddenP(p) })) : live()).map(publicProduct) })); // the admin asks for all=1 to see hidden categories
 // one review per customer per product; a new review replaces the old one
 on("POST", "products/(\\d+)/reviews", ({ params, body, user }) => {
