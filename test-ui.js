@@ -341,7 +341,7 @@ async function run() {
     assert.ok(await b.ev(`document.querySelectorAll(".card .emi").length`) > 0, "No Cost EMI tags on deal cards");
     assert.equal(await b.ev(`document.querySelector(".l0.cur .l0link").textContent`), "Best Deals", "Deals is marked current in the bar");
     await b.goto(base + "/");
-    assert.ok(await b.ev(`!document.querySelector("main .box") && document.querySelectorAll(".d-prod").length >= 8 && document.querySelectorAll(".szg-c").length >= 3`), "the home page draws its sections, not the error box (a missing import broke it on 22 Oct 2026)");
+    assert.ok(await b.ev(`!document.querySelector("main .box") && document.querySelectorAll(".d-prod").length >= 8 && document.querySelectorAll(".d-sz").length >= 5`), "the home page draws its sections, not the error box (a missing import broke it on 22 Oct 2026)");
     assert.ok(await b.ev(`document.querySelectorAll("#bank-offers .bk-row").length === 3 && !document.querySelector("#bank-offers .bk-calc")`), "the home page's offers: a row for each bank offer, and no EMI calculator (it is on the Offers page)");
     await b.goto(base + "/offers.html"); await sleep(300);
     { const save = () => b.ev(`[...document.querySelectorAll(".bk-panel .bk-save")].map(x => x.textContent).join("|")`), first = await save();

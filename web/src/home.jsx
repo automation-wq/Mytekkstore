@@ -110,8 +110,6 @@ function Countdown() {
   const two = n => String(n).padStart(2, "0");
   return <span className="d-count" role="timer" aria-label="Deals refresh in">Refreshes in <b>{two(Math.floor(s / 3600))}</b>h <b>{two(Math.floor(s / 60) % 60)}</b>m <b>{two(s % 60)}</b>s</span>;
 }
-// Shop by size in four groups (tester's report, 14 Dec: "Size Up Your Screen"); each opens the TVs of that range
-const SIZE_GROUPS = [["Up to", "32", 0, 32, "Bedrooms and kitchens"], ["33\" to", "43", 33, 43, "Small rooms"], ["44\" to", "54", 44, 54, "Living rooms"], ["", "55", 55, 999, "Big living rooms, home theatre"]];
 export function Home() {
   const { P, money } = useStore();
   const tvs = P.filter(p => p.cat === "Televisions");
@@ -216,13 +214,11 @@ export function Home() {
     </section>
 
     <section className="d-wrap d-sec" id="sizes">
-      <Head h="Size up your screen" sub={"Sit 1.5× the screen width away for the best picture. Example: a 55\" TV suits a sofa about 2 metres from the wall."} link="Size guide" href="/buying-guide" />
-      <div className="szg" style={{ "--n": SIZE_GROUPS.filter(([, , a, b]) => tvs.some(p => inchOf(p) >= a && inchOf(p) <= b)).length }}>{SIZE_GROUPS.map(([pre, big, a, b, note], i) => { const list = tvs.filter(p => inchOf(p) >= a && inchOf(p) <= b); if (!list.length) return null;
-        return <a className="szg-c" href={listUrl({ cat: "Televisions", size: b === 999 ? a + "+" : a ? a + "-" + b : "-" + b })} key={big}>
-          <span className="szg-tv" style={{ "--w": 52 + i * 14 + "%" }} aria-hidden="true"><span className="szg-scr"><i className="a1" /><i className="a2" />
-            <span className="szg-t">{pre && <small>{pre}</small>}<b>{big}"</b>{!pre && <small>&amp; Above</small>}</span></span><span className="szg-stand" /></span>
-          <span className="szg-f"><span>{note}</span><span>{list.length} TV{list.length === 1 ? "" : "s"} · from <b>{money(Math.min(...list.map(p => p.price)))}</b></span></span>
-        </a>; })}</div>
+      <Head h="Shop by size" sub={"Sit 1.5× the screen width away for the best picture. Example: a 55\" TV suits a sofa about 2 metres from the wall."} link="Size guide" href="/buying-guide" />
+      <div className="d-lineup d-rail d-rail-sz">{(used => [...sizes].sort((x, y) => x.n - y.n).map((sz, i) => { const list = bySize(sz.n), want = [/QLED/, /Google/, /Coolita|Android/, /WebOS/, /Mini-LED/, /Google/, /WebOS/][i % 7], screen = p => /_main\.webp$/.test(p.img || "") ? p.img.replace("_main.", "_screen.") : "", sp = list.find(p => screen(p) && !used.has(screen(p)) && want.test(p.name + " " + (p.os || ""))) || list.find(p => screen(p) && !used.has(screen(p))) || list.find(screen), shot = SIZE_SHOT[sz.n] ? [W(SIZE_SHOT[sz.n])] : sp && [screen(sp)], _u = sp && used.add(screen(sp)), cm = cmOf(list[0] || {}); return <a className="d-sz" href={listUrl({ cat: "Televisions", size: sz.n })} key={sz.n}>
+        <span className="d-szstage" aria-hidden="true"><span className="d-szscreen" style={{ width: Math.round(34 + (sz.n - 24) / (85 - 24) * 64) + "%" }}>{shot && <img src={pic(shot[0], 480)} alt="" loading="lazy" width="480" height="480" />}</span><span className="d-szstand"></span></span>
+        <span className="d-szinfo"><strong>{sz.n}"</strong><small>{cm ? cm + " cm · " : ""}{DIST[sz.n] || ""}</small><span className="d-szroom">{rooms[sz.n] || "Living room"}</span><span className="d-szfrom">from <b>{from(list)}</b></span></span>
+      </a>; }))(new Set())}</div>{/* a different screen picture for each size where the catalogue has one */}
     </section>
 
     <section className="d-wrap d-sec" id="types">

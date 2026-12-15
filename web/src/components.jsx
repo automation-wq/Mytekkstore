@@ -208,7 +208,7 @@ export const locateMe = () => new Promise((resolve, reject) => {
   if (!navigator.geolocation) return reject(new Error("This browser cannot share its location. Please type your pincode."));
   navigator.geolocation.getCurrentPosition(async pos => { try { resolve(await api("geo/reverse", "POST", { lat: pos.coords.latitude, lng: pos.coords.longitude })); } catch (e) { reject(e); } },
     err => reject(new Error(err.code === 1 ? "Location is blocked for this site. Allow it in the browser's address bar, or type your pincode." : "We could not get your location. Please type your pincode.")),
-    { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 }); // precise: a laptop's network guess can be a city off
 });
 // "Deliver to": the pincode chosen once here is remembered for the product pages and the checkout. The pattern of Croma's
 // "Select your location": a pincode, or "Use my current location". It opens by itself once, on a first visit to the home page.
@@ -312,7 +312,6 @@ export function Header() {
     <div className="wrap">
       <a className="logo" href="/"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--accent)" /><path d="M18 5 9 18h6l-2 9 10-14h-6z" fill="#ffffff" /></svg><span>mytekk<b>store</b></span></a>
       <Search /><Deliver />
-      <label className="cty" title="Prices shown in"><Icon k="pin" /><select id="country" aria-label="Country and currency" value={country} onChange={e => { save("country", e.target.value); location.reload(); }}>{Object.keys(COUNTRIES).map(c => <option value={c} key={c}>{c} · {{ India: "INR", UAE: "AED", "Saudi Arabia": "SAR", USA: "USD" }[c]}</option>)}</select></label>
       <a className="hlink" href={me || location.pathname === "/account" ? "/account" : "/account?next=" + encodeURIComponent(location.pathname + location.search)} aria-label={me ? "My account" : "Sign in"}><Icon k="user" /> <span>{me ? me.name.split(" ")[0] : "Sign in"}</span></a>
       <a className="hlink" href="/products?wish=1" aria-label="Wishlist"><Icon k="heart" /> <span id="wishN" className="count" hidden={!wish.length}>{wish.length}</span></a>
       <a className="hlink" href="/cart" data-drawer aria-label="Cart"><Icon k="cart" /> <span id="cartN" className={"count" + (bump ? " bump" : "")} key={bump} hidden={!n}>{n}</span></a>
